@@ -44,6 +44,9 @@ export function Confirmation({ protocol, queued }: { protocol: string; queued: b
           <Icon name="lock" size={20} />
           Anônimo: não guardamos nome, telefone ou CPF.
         </p>
+        <Link to="/privacidade" className="mt-1 inline-flex min-h-12 items-center type-title-medium underline underline-offset-2">
+          Como tratamos seus dados
+        </Link>
       </div>
 
       <div className="grid gap-3">
