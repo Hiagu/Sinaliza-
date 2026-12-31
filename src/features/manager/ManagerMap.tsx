@@ -29,9 +29,14 @@ function tier(score: number): { bg: string; fg: string } {
 function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
   const c = getCategory(r.category);
   const t = tier(score);
+  // Resolvido: icone de "feito" e sem numero de prioridade (nao esta mais na fila)
+  const html =
+    r.status === 'resolvido'
+      ? `<div class="snz-pin is-resolved">${iconSvg('task_alt', 22)}</div>`
+      : `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${t.bg};--pin-on:${t.fg}">${iconSvg(c.icon, 22)}</div><div class="snz-score">${score}</div>`;
   return L.divIcon({
     className: '',
-    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${t.bg};--pin-on:${t.fg}">${iconSvg(c.icon, 22)}</div><div class="snz-score">${score}</div>`,
+    html,
     iconSize: [44, 44],
     iconAnchor: [22, 44],
   });
