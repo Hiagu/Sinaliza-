@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { CategoryBadge } from '../../components/m3/Badges';
 import { Button } from '../../components/m3/Button';
+import { BottomSheet } from '../../components/m3/BottomSheet';
 import { Card } from '../../components/m3/Card';
 import { IconButton } from '../../components/m3/IconButton';
 import { LinearProgress } from '../../components/m3/Progress';
@@ -39,13 +40,26 @@ export default function ReportWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ protocol: string; queued: boolean } | null>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
+  // Prevencao de erro (Nielsen #5): avisa antes de perder um relato em andamento
+  const dirty = !result && (step > 1 || !!photoFar || !!photoNear || !!location || description.trim().length > 0);
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
 
   if (result) return <Confirmation protocol={result.protocol} queued={result.queued} />;
 
   function back() {
     setError(null);
     if (duplicates.length) setDuplicates([]);
-    else if (step === 1) navigate('/');
+    else if (step === 1) {
+      if (photoFar || photoNear || location || description.trim()) setConfirmLeave(true);
+      else navigate('/');
+    }
     else setStep(step - 1);
   }
 
@@ -229,6 +243,18 @@ export default function ReportWizard() {
           </>
         )}
       </main>
+
+      <BottomSheet open={confirmLeave} onClose={() => setConfirmLeave(false)} title="Sair sem enviar?">
+        <p className="mb-6 type-body-large text-on-surface-variant">As fotos, o local e a descrição que você preencheu serão descartados.</p>
+        <div className="grid gap-2">
+          <Button size="m" onClick={() => setConfirmLeave(false)}>
+            Continuar o relato
+          </Button>
+          <Button variant="text" size="m" icon="delete" className="!text-error" onClick={() => navigate('/')}>
+            Descartar e sair
+          </Button>
+        </div>
+      </BottomSheet>
 
       {step > 1 && !duplicates.length && (
         <footer className="sticky bottom-0 bg-surface-container px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
