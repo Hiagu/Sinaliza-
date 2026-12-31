@@ -10,7 +10,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "icons": "node scripts/gen-icons.mjs"
+    "icons": "node scripts/gen-icons.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

@@ -1,13 +1,17 @@
 // Gera os icones PNG da PWA sem dependencias externas (zlib nativo do Node).
-// Desenha um pino de mapa branco sobre fundo azul. Uso: npm run icons
+// Executado direto pelo Node 24 (remocao de tipos nativa): npm run icons
+// Desenha um pino de mapa branco sobre fundo azul.
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
-const BG = [11, 87, 208];
-const FG = [255, 255, 255];
+type Rgb = [number, number, number];
 
-function crc32(buf) {
-  let c, crc = 0xffffffff;
+const BG: Rgb = [11, 87, 208];
+const FG: Rgb = [255, 255, 255];
+
+function crc32(buf: Buffer): number {
+  let c: number;
+  let crc = 0xffffffff;
   for (let n = 0; n < buf.length; n++) {
     c = (crc ^ buf[n]) & 0xff;
     for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
@@ -16,7 +20,7 @@ function crc32(buf) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function chunk(type, data) {
+function chunk(type: string, data: Buffer): Buffer {
   const len = Buffer.alloc(4);
   len.writeUInt32BE(data.length);
   const td = Buffer.concat([Buffer.from(type), data]);
@@ -26,7 +30,7 @@ function chunk(type, data) {
 }
 
 // Retorna cobertura (0..1) do pino no ponto normalizado (x,y em 0..1)
-function pin(x, y) {
+function pin(x: number, y: number): number {
   const cx = 0.5, cy = 0.42, r = 0.22;
   const d = Math.hypot(x - cx, y - cy);
   const inner = 0.085;
@@ -41,7 +45,7 @@ function pin(x, y) {
   return 0;
 }
 
-function makePng(size, padding = 0) {
+function makePng(size: number, padding = 0): Buffer {
   const ss = 3; // supersampling
   const raw = Buffer.alloc((size * 4 + 1) * size);
   for (let py = 0; py < size; py++) {
