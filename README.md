@@ -65,7 +65,7 @@ Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no In
 ## Conectando ao Supabase
 
 1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, execute [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). Ele cria tabelas, PostGIS, gatilhos, RLS e o bucket de fotos.
+2. No **SQL Editor**, execute em ordem [`0001_init.sql`](supabase/migrations/0001_init.sql) e [`0002_endurecimento_seguranca.sql`](supabase/migrations/0002_endurecimento_seguranca.sql). Eles criam tabelas, PostGIS, gatilhos, RLS, o bucket de fotos e as proteções extras.
 3. Em **Authentication → Users**, crie o usuário do gestor e autorize-o:
    ```sql
    insert into managers (user_id) values ('<uuid-do-usuario>');
@@ -103,8 +103,13 @@ scripts/         # Gerador de ícones (TypeScript, roda direto no Node)
 - **Sem cadastro do cidadão**: não coletamos nome, CPF, e-mail ou telefone. O acompanhamento é só pelo protocolo anônimo.
 - **Fotos sem metadados**: a compressão no navegador redesenha a imagem e descarta o EXIF, inclusive o GPS embutido.
 - **RLS no Supabase**: qualquer pessoa pode inserir um relato válido, mas não pode forjar status, contadores ou foto de resolução; só gestores cadastrados em `managers` alteram status, e o banco recusa "Resolvido" sem foto.
+- **Fotos só do próprio Storage**: o banco guarda apenas o caminho do arquivo (`reports/<protocolo>/longe.webp`), confere se ele existe e a URL é montada no app. Não é possível apontar a foto para outro site. O bucket aceita só WebP/JPEG de até 2 MB com nomes no formato esperado.
+- **Limite de abuso**: no máximo 10 apoios e 10 validações por relato por minuto.
+- **Cabeçalhos HTTP** (`public/_headers`): CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy` e `Permissions-Policy` (câmera, microfone e localização só no próprio site).
 - **Chaves**: o front-end usa apenas a `anon key` (pública por natureza no Vite, protegida pela RLS). A `service_role` nunca entra no projeto. `.env*` está no `.gitignore`.
 - **XSS**: textos digitados são exibidos com o escape padrão do React; `dangerouslySetInnerHTML` não é usado.
+
+**Limitações conhecidas do MVP**: não há limite por IP nem captcha para novos relatos (exigiria uma Edge Function com Cloudflare Turnstile, também gratuito); o "um apoio por aparelho" é só no navegador. Se o deploy for feito sem as variáveis do Supabase, o app entra em modo demonstração, com dados apenas no aparelho e painel sem senha.
 
 ## Fluxo de desenvolvimento
 
