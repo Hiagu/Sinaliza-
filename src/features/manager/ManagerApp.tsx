@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Spinner } from '../../components/ui';
+import { LoadingIndicator } from '../../components/m3/Progress';
 import { api, type ManagerSession } from '../../lib/api';
 import { ManagerDashboard } from './ManagerDashboard';
 import { ManagerLogin } from './ManagerLogin';
@@ -13,6 +13,6 @@ export default function ManagerApp() {
     return api.onAuthChange(setSession);
   }, []);
 
-  if (session === undefined) return <Spinner label="Verificando acesso…" />;
+  if (session === undefined) return <LoadingIndicator label="Verificando acesso…" />;
   return session ? <ManagerDashboard session={session} /> : <ManagerLogin />;
 }
