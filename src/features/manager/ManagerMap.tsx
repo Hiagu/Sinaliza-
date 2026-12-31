@@ -2,6 +2,7 @@ import { HeatLayer } from 'leaflet.heat';
 import * as L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { getCategory } from '../../lib/categories';
+import { iconSvg } from '../../lib/icons';
 import { createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { heatIntensity, isHot } from '../../lib/managerFilters';
 import { MUNICIPALITIES } from '../../lib/municipalities';
@@ -24,7 +25,7 @@ function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
   const c = getCategory(r.category);
   return L.divIcon({
     className: '',
-    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="background:${tierColor(score)}"><span aria-hidden="true">${c.icon}</span></div><div style="position:absolute;top:-10px;left:26px;background:#fff;color:#1f1f1f;border-radius:9999px;padding:0 6px;font:700 12px/18px system-ui;box-shadow:0 1px 3px rgb(0 0 0/.3)">${score}</div>`,
+    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${tierColor(score)};--pin-on:#fff">${iconSvg(c.icon, 22)}</div><div style="position:absolute;top:-10px;left:26px;background:#fff;color:#1f1f1f;border-radius:9999px;padding:0 6px;font:700 12px/18px system-ui;box-shadow:0 1px 3px rgb(0 0 0/.3)">${score}</div>`,
     iconSize: [40, 40],
     iconAnchor: [20, 40],
   });

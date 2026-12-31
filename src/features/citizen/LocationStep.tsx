@@ -1,6 +1,9 @@
 import * as L from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Button } from '../../components/m3/Button';
+import { LoadingIndicator } from '../../components/m3/Progress';
+import { SelectField } from '../../components/m3/TextField';
 import { findMunicipality, nearestNeighborhood } from '../../lib/geo';
 import { categoryIcon, createBaseMap } from '../../lib/leaflet';
 import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
@@ -33,11 +36,23 @@ export function LocationStep({
   function place(p: LatLng, fly = true) {
     const m = findMunicipality(p);
     setOutside(!m);
-    onChange(m ? { point: p, municipality: m, neighborhood: nearestNeighborhood(p, m)?.name ?? null } : null);
+    onChange(
+      m
+        ? {
+            point: p,
+            municipality: m,
+            neighborhood: nearestNeighborhood(p, m)?.name ?? null,
+          }
+        : null,
+    );
     const map = mapRef.current;
     if (!map) return;
     if (!markerRef.current) {
-      markerRef.current = L.marker([p.lat, p.lng], { icon: categoryIcon({ category, status: 'recebido' }), draggable: true, autoPan: true })
+      markerRef.current = L.marker([p.lat, p.lng], {
+        icon: categoryIcon({ category, status: 'recebido' }),
+        draggable: true,
+        autoPan: true,
+      })
         .addTo(map)
         .on('dragend', (e) => {
           const ll = (e.target as L.Marker).getLatLng();
@@ -89,45 +104,50 @@ export function LocationStep({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="relative h-72 overflow-hidden rounded-3xl border border-outline/30">
+    <div className="space-y-4">
+      <div className="relative h-72 overflow-hidden rounded-corner-xl">
         <div ref={mapEl} className="absolute inset-0" role="region" aria-label="Mapa para confirmar a localização" />
       </div>
-      <p className="text-muted">Toque no mapa ou arraste o pino até o local exato.</p>
+      <p className="type-body-large text-on-surface-variant">Toque no mapa ou arraste o pino até o local exato.</p>
 
-      <div aria-live="polite">
-        {gps === 'locating' && <p className="font-medium">📡 Buscando sua localização…</p>}
-        {gps === 'denied' && <p className="font-medium text-warning">Não conseguimos usar o GPS. Escolha a cidade abaixo e marque no mapa.</p>}
+      <div aria-live="polite" className="space-y-2">
+        {gps === 'locating' && <LoadingIndicator inline label="Buscando sua localização…" />}
+        {gps === 'denied' && (
+          <p className="flex gap-3 rounded-corner-lg bg-surface-container-high p-4 type-body-large">
+            <Icon name="info" className="text-on-surface-variant" />
+            Não conseguimos usar o GPS. Escolha a cidade abaixo e marque no mapa.
+          </p>
+        )}
         {outside && (
-          <p role="alert" className="rounded-2xl bg-danger/10 p-3 font-medium text-danger">
+          <p role="alert" className="flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
+            <Icon name="warning" />
             Este ponto fica fora das cidades atendidas pelo Sinaliza. Escolha uma cidade da lista.
           </p>
         )}
         {value && !outside && (
-          <p className="rounded-2xl bg-primary-container p-3 font-medium text-primary-dark">
-            📍 Está certo? {value.neighborhood ? `Perto do bairro ${value.neighborhood}, ` : ''}
-            {value.municipality.name} – {value.municipality.uf}
+          <p className="flex gap-3 rounded-corner-lg bg-primary-container p-4 type-body-large text-on-primary-container">
+            <Icon name="location_on" />
+            <span>
+              <strong className="type-body-large-emphasized">Está certo?</strong> {value.neighborhood ? `Perto do bairro ${value.neighborhood}, ` : ''}
+              {value.municipality.name} – {value.municipality.uf}
+            </span>
           </p>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Button variant="secondary" onClick={locate} disabled={gps === 'locating'}>
-          <span aria-hidden="true">🎯</span> Usar minha localização
-        </Button>
-        <label className="sr-only" htmlFor="municipio">Escolher cidade</label>
-        <select
-          id="municipio"
-          className="min-h-12 rounded-full border border-outline/50 bg-surface px-4 text-base"
-          value={value?.municipality.id ?? ''}
-          onChange={(e) => chooseMunicipality(e.target.value)}
-        >
-          <option value="" disabled>Escolher cidade…</option>
-          {MUNICIPALITIES.map((m) => (
-            <option key={m.id} value={m.id}>{m.name} – {m.uf}</option>
-          ))}
-        </select>
-      </div>
+      <Button variant="tonal" size="m" fullWidth icon="my_location" onClick={locate} disabled={gps === 'locating'}>
+        Usar minha localização
+      </Button>
+      <SelectField label="Ou escolha a cidade" value={value?.municipality.id ?? ''} onChange={(e) => chooseMunicipality(e.target.value)}>
+        <option value="" disabled>
+          Escolher cidade…
+        </option>
+        {MUNICIPALITIES.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.name} – {m.uf}
+          </option>
+        ))}
+      </SelectField>
     </div>
   );
 }

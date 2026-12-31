@@ -39,13 +39,13 @@ export function ResolveDialog({ report, onClose, onDone }: { report: Report | nu
       {report && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <CategoryBadge id={report.category} size="sm" />
+            <CategoryBadge id={report.category} />
             <span className="font-mono text-sm">{report.protocol}</span>
           </div>
           <PhotoCard
             title="Foto do local corrigido (obrigatória)"
             hint="Será mostrada ao cidadão como “Depois”."
-            emoji="✅"
+            icon="task_alt"
             value={photo}
             onChange={setPhoto}
           />

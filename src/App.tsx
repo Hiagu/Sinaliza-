@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Spinner } from './components/ui';
+import { LoadingIndicator } from './components/m3/Progress';
+import { SnackbarHost } from './components/m3/Snackbar';
 import PublicMap from './features/citizen/PublicMap';
 import ReportWizard from './features/citizen/ReportWizard';
 import Tracking from './features/citizen/Tracking';
@@ -14,19 +15,22 @@ export default function App() {
   useEffect(() => startAutoSync(), []);
 
   return (
-    <Routes>
-      <Route path="/" element={<PublicMap />} />
-      <Route path="/reportar" element={<ReportWizard />} />
-      <Route path="/protocolo/:code" element={<Tracking />} />
-      <Route
-        path="/gestor"
-        element={
-          <Suspense fallback={<Spinner label="Carregando painel…" />}>
-            <ManagerApp />
-          </Suspense>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<PublicMap />} />
+        <Route path="/reportar" element={<ReportWizard />} />
+        <Route path="/protocolo/:code" element={<Tracking />} />
+        <Route
+          path="/gestor"
+          element={
+            <Suspense fallback={<LoadingIndicator label="Carregando painel…" />}>
+              <ManagerApp />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <SnackbarHost />
+    </>
   );
 }

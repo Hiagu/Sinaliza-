@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Button } from '../../components/m3/Button';
 import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
 import type { Report } from '../../types';
@@ -25,13 +26,25 @@ export function SupportButton({ report, onDone, className = '' }: { report: Repo
     }
   }
 
+  if (done) {
+    return (
+      <p role="status" className={`flex min-h-14 items-center justify-center gap-2 rounded-full bg-secondary-container px-6 type-title-medium text-on-secondary-container ${className}`}>
+        <Icon name="check" />
+        Você já apoiou este relato
+      </p>
+    );
+  }
+
   return (
     <div className={className}>
-      <Button variant={done ? 'secondary' : 'primary'} className="w-full" disabled={done || busy} onClick={support}>
-        <span aria-hidden="true">{done ? '✓' : '👀'}</span>
-        {done ? 'Você já apoiou este relato' : 'Também vi isso'}
+      <Button size="m" fullWidth icon="visibility" disabled={busy} onClick={support}>
+        Também vi isso
       </Button>
-      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 type-body-large text-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

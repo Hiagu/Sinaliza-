@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, CategoryBadge, ProgressBar } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { CategoryBadge } from '../../components/m3/Badges';
+import { Button } from '../../components/m3/Button';
+import { Card } from '../../components/m3/Card';
+import { IconButton } from '../../components/m3/IconButton';
+import { LinearProgress } from '../../components/m3/Progress';
+import { TextArea } from '../../components/m3/TextField';
+import { TopAppBar } from '../../components/m3/TopAppBar';
 import { api } from '../../lib/api';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { useOnline } from '../../lib/hooks';
@@ -89,46 +96,58 @@ export default function ReportWizard() {
   const photos = [photoFar, photoNear].filter(Boolean).length;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
-      <header className="sticky top-0 z-[500] space-y-3 bg-surface px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={back} className="grid size-12 place-items-center rounded-full text-2xl hover:bg-surface-dim" aria-label="Voltar">
-            ←
-          </button>
-          <h1 className="text-xl font-bold">{duplicates.length ? 'Já relataram aqui perto' : TITLES[step - 1]}</h1>
-        </div>
-        <ProgressBar step={step} total={TOTAL} />
-      </header>
-
-      <main className="flex-1 space-y-4 px-4 pb-4">
-        {step === 1 && (
-          <div className="grid grid-cols-2 gap-3" role="list">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="listitem"
-                onClick={() => {
-                  setCategory(c.id);
-                  setStep(2);
-                }}
-                aria-pressed={category === c.id}
-                className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-3xl border-4 p-3 text-center transition hover:brightness-95"
-                style={{ borderColor: c.color, background: category === c.id ? c.color : `${c.color}14`, color: category === c.id ? '#fff' : c.color }}
-              >
-                <span className="text-4xl" aria-hidden="true">{c.icon}</span>
-                <span className="text-lg font-bold leading-tight">{c.label}</span>
-                <span className={`text-sm ${category === c.id ? 'text-white' : 'text-muted'}`}>{c.hint}</span>
-              </button>
-            ))}
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-surface">
+      <div className="sticky top-0 z-[500] bg-surface">
+        <TopAppBar
+          title={duplicates.length ? 'Já relataram aqui perto' : TITLES[step - 1]}
+          leading={<IconButton icon="arrow_back" label={step === 1 && !duplicates.length ? 'Voltar ao mapa' : 'Voltar'} onClick={back} />}
+        >
+          <div className="space-y-2 px-4 pb-3">
+            <p className="type-body-large text-on-surface-variant">
+              Passo {step} de {TOTAL}
+            </p>
+            <LinearProgress value={step} max={TOTAL} label={`Passo ${step} de ${TOTAL}`} />
           </div>
+        </TopAppBar>
+      </div>
+
+      <main className="flex-1 space-y-4 px-4 pt-2 pb-6">
+        {step === 1 && (
+          <ul className="grid grid-cols-2 gap-3">
+            {CATEGORIES.map((c) => {
+              const active = category === c.id;
+              return (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategory(c.id);
+                      setStep(2);
+                    }}
+                    aria-pressed={active}
+                    className="state-layer flex h-full min-h-40 w-full flex-col items-start gap-3 rounded-corner-xl p-4 text-left transition-[border-radius] duration-350 ease-spatial-fast active:rounded-corner-lg"
+                    style={{ background: active ? c.color : c.container, color: active ? c.onColor : c.onContainer }}
+                  >
+                    <span
+                      className="grid size-12 place-items-center rounded-corner-lg"
+                      style={{ background: active ? c.onColor : c.color, color: active ? c.color : c.onColor }}
+                    >
+                      <Icon name={c.icon} size={28} />
+                    </span>
+                    <span className="type-title-large-emphasized">{c.label}</span>
+                    <span className="type-body-large opacity-90">{c.hint}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
 
         {step === 2 && (
           <>
-            <p className="text-muted">Relatos com foto são resolvidos mais rápido. Fotos são opcionais.</p>
-            <PhotoCard title="Foto de longe" hint="Mostre a rua ou um ponto de referência." emoji="🏙️" value={photoFar} onChange={setPhotoFar} />
-            <PhotoCard title="Foto de perto" hint="Mostre bem o problema." emoji="🔍" value={photoNear} onChange={setPhotoNear} />
+            <p className="type-body-large text-on-surface-variant">Relatos com foto são resolvidos mais rápido. As fotos são opcionais.</p>
+            <PhotoCard title="Foto de longe" hint="Mostre a rua ou um ponto de referência." icon="map" value={photoFar} onChange={setPhotoFar} />
+            <PhotoCard title="Foto de perto" hint="Mostre bem o problema." icon="photo_camera" value={photoNear} onChange={setPhotoNear} />
           </>
         )}
 
@@ -136,66 +155,70 @@ export default function ReportWizard() {
 
         {step === 3 && duplicates.length > 0 && (
           <div className="space-y-4">
-            <p>
-              Alguém já relatou <strong>{getCategory(duplicates[0].category).label.toLowerCase()}</strong> a menos de 30 metros daqui. Se for o
-              mesmo problema, apoie o relato: isso aumenta a prioridade.
+            <p className="type-body-large">
+              Alguém já relatou <strong>{getCategory(duplicates[0].category).label.toLowerCase()}</strong> a menos de 30 metros daqui. Se for o mesmo
+              problema, apoie o relato: isso aumenta a prioridade.
             </p>
-            <div className="space-y-3 rounded-3xl border border-outline/30 p-4">
-              <CategoryBadge id={duplicates[0].category} size="sm" />
-              <p className="font-mono font-semibold">{duplicates[0].protocol}</p>
-              <p className="text-muted">👀 {duplicates[0].confirmations} pessoa(s) também viram</p>
+            <Card variant="outlined" className="space-y-3 p-4">
+              <CategoryBadge id={duplicates[0].category} />
+              <p className="font-mono type-title-medium-emphasized">{duplicates[0].protocol}</p>
+              <p className="flex items-center gap-2 type-body-large text-on-surface-variant">
+                <Icon name="visibility" />
+                {duplicates[0].confirmations === 1 ? '1 pessoa também viu' : `${duplicates[0].confirmations} pessoas também viram`}
+              </p>
               <SupportButton report={duplicates[0]} onDone={() => navigate(`/protocolo/${duplicates[0].protocol}`)} />
-            </div>
+            </Card>
             <Button
-              variant="ghost"
-              className="w-full"
+              variant="text"
+              size="m"
+              fullWidth
               onClick={() => {
                 setDuplicates([]);
                 setStep(4);
               }}
             >
-              É outro problema — continuar meu relato
+              É outro problema, continuar meu relato
             </Button>
           </div>
         )}
 
         {step === 4 && category && location && (
           <>
-            <label htmlFor="descricao" className="block font-medium">
-              Descrição (opcional)
-            </label>
-            <textarea
-              id="descricao"
+            <TextArea
+              label="Descrição (opcional)"
               value={description}
               onChange={(e) => setDescription(e.target.value.slice(0, MAX_DESCRIPTION))}
               rows={4}
               maxLength={MAX_DESCRIPTION}
               placeholder="Ex.: buraco grande perto da escola, carros desviando."
-              className="w-full rounded-3xl border border-outline/50 p-4 text-base"
-              aria-describedby="descricao-ajuda"
+              supportingText="Não escreva nome, telefone ou CPF."
+              counter={{ value: description.length, max: MAX_DESCRIPTION }}
             />
-            <p id="descricao-ajuda" className="text-sm text-muted">
-              Não escreva nome, telefone ou CPF. {description.length}/{MAX_DESCRIPTION}
-            </p>
             <VoiceButton onText={(t) => setDescription((d) => `${d ? `${d} ` : ''}${t}`.slice(0, MAX_DESCRIPTION))} />
 
-            <section className="space-y-2 rounded-3xl bg-surface-dim p-4" aria-label="Resumo do relato">
-              <h2 className="font-bold">Resumo</h2>
-              <CategoryBadge id={category} size="sm" />
-              <p>📷 {photos ? `${photos} foto(s)` : 'Sem fotos'}</p>
-              <p>
-                📍 {location.neighborhood ? `${location.neighborhood}, ` : ''}
+            <Card className="space-y-3 p-4" aria-label="Resumo do relato" role="region">
+              <h2 className="type-title-medium-emphasized">Resumo</h2>
+              <CategoryBadge id={category} />
+              <p className="flex items-center gap-3 type-body-large">
+                <Icon name="photo_camera" className="text-on-surface-variant" />
+                {photos ? (photos === 1 ? '1 foto' : `${photos} fotos`) : 'Sem fotos'}
+              </p>
+              <p className="flex items-center gap-3 type-body-large">
+                <Icon name="location_on" className="text-on-surface-variant" />
+                {location.neighborhood ? `${location.neighborhood}, ` : ''}
                 {location.municipality.name}
               </p>
-            </section>
+            </Card>
 
             {!online && (
-              <p role="status" className="rounded-2xl bg-[#fff4e0] p-3 font-medium text-warning">
-                📶 Você está sem internet. O relato será guardado no aparelho e enviado sozinho quando a conexão voltar.
+              <p role="status" className="flex gap-3 rounded-corner-lg bg-tertiary-container p-4 type-body-large text-on-tertiary-container">
+                <Icon name="wifi_off" />
+                Você está sem internet. O relato será guardado no aparelho e enviado sozinho quando a conexão voltar.
               </p>
             )}
             {error && (
-              <p role="alert" className="rounded-2xl bg-danger/10 p-3 font-medium text-danger">
+              <p role="alert" className="flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
+                <Icon name="error" />
                 {error}
               </p>
             )}
@@ -204,19 +227,19 @@ export default function ReportWizard() {
       </main>
 
       {step > 1 && !duplicates.length && (
-        <footer className="sticky bottom-0 bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgb(0_0_0/0.08)]">
+        <footer className="sticky bottom-0 bg-surface-container px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {step === 2 && (
-            <Button className="w-full" onClick={() => setStep(3)}>
+            <Button size="m" fullWidth trailingIcon="chevron_right" onClick={() => setStep(3)}>
               {photos ? 'Continuar' : 'Continuar sem foto'}
             </Button>
           )}
           {step === 3 && (
-            <Button className="w-full" disabled={!location || checking} onClick={() => void confirmLocation()}>
+            <Button size="m" fullWidth icon="check" disabled={!location || checking} onClick={() => void confirmLocation()}>
               {checking ? 'Verificando…' : 'Sim, o local está certo'}
             </Button>
           )}
           {step === 4 && (
-            <Button className="w-full" disabled={submitting} onClick={() => void submit()}>
+            <Button size="m" fullWidth icon={online ? 'check' : 'download_done'} disabled={submitting} onClick={() => void submit()}>
               {submitting ? 'Enviando…' : online ? 'Enviar relato' : 'Guardar e enviar depois'}
             </Button>
           )}

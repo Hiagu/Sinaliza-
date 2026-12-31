@@ -1,17 +1,21 @@
 import { useEffect, useId, useState } from 'react';
+import { Icon } from '../../components/Icon';
+import { Button, buttonClasses } from '../../components/m3/Button';
+import { LoadingIndicator } from '../../components/m3/Progress';
+import type { IconName } from '../../lib/icons';
 import { compressImage } from '../../lib/image';
 
 /** Cartao de foto guiada (RF03): camera ou galeria, com compressao silenciosa (RNF02). */
 export function PhotoCard({
   title,
   hint,
-  emoji,
+  icon,
   value,
   onChange,
 }: {
   title: string;
   hint: string;
-  emoji: string;
+  icon: IconName;
   value: Blob | null;
   onChange: (b: Blob | null) => void;
 }) {
@@ -48,41 +52,44 @@ export function PhotoCard({
   }
 
   return (
-    <div className="rounded-3xl border-2 border-dashed border-outline/40 p-4">
-      <div className="mb-3 flex items-start gap-3">
-        <span className="text-3xl" aria-hidden="true">{emoji}</span>
+    <div className="rounded-corner-xl border border-outline-variant bg-surface-container-low p-4">
+      <div className="mb-4 flex items-start gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-corner-lg bg-secondary-container text-on-secondary-container">
+          <Icon name={icon} />
+        </span>
         <div>
-          <h3 className="text-lg font-bold">{title}</h3>
-          <p className="text-muted">{hint}</p>
+          <h3 className="type-title-medium-emphasized">{title}</h3>
+          <p className="type-body-large text-on-surface-variant">{hint}</p>
         </div>
       </div>
       {preview ? (
         <div className="space-y-2">
-          <img src={preview} alt={`Prévia: ${title}`} className="aspect-video w-full rounded-2xl object-cover" />
-          <button type="button" className="min-h-12 w-full rounded-full font-semibold text-danger hover:bg-danger/10" onClick={() => onChange(null)}>
+          <img src={preview} alt={`Prévia: ${title}`} className="aspect-video w-full rounded-corner-lg object-cover" />
+          <Button variant="text" fullWidth icon="delete" className="!text-error" onClick={() => onChange(null)}>
             Remover foto
-          </button>
+          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <label
-            htmlFor={`${id}-cam`}
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-4 font-semibold text-on-primary"
-          >
-            <span aria-hidden="true">📷</span> Câmera
+          {/* label estilizado como botao: abre a camera/galeria nativa sem JS extra */}
+          <label htmlFor={`${id}-cam`} className={`${buttonClasses({ variant: 'filled', size: 'm' })} cursor-pointer has-[+input:focus-visible]:outline-3 has-[+input:focus-visible]:outline-primary`}>
+            <Icon name="photo_camera" />
+            Câmera
           </label>
           <input id={`${id}-cam`} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} />
-          <label
-            htmlFor={`${id}-gal`}
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary-container px-4 font-semibold text-primary-dark"
-          >
-            <span aria-hidden="true">🖼️</span> Galeria
+          <label htmlFor={`${id}-gal`} className={`${buttonClasses({ variant: 'tonal', size: 'm' })} cursor-pointer has-[+input:focus-visible]:outline-3 has-[+input:focus-visible]:outline-primary`}>
+            <Icon name="image" />
+            Galeria
           </label>
           <input id={`${id}-gal`} type="file" accept="image/*" className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} />
         </div>
       )}
-      {busy && <p role="status" className="mt-2 text-muted">Preparando foto…</p>}
-      {error && <p role="alert" className="mt-2 text-danger">{error}</p>}
+      {busy && <LoadingIndicator inline label="Preparando foto…" />}
+      {error && (
+        <p role="alert" className="mt-2 type-body-large text-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button } from '../../components/m3/Button';
 
 function getRecognition(): (new () => SpeechRecognitionLike) | undefined {
   return window.SpeechRecognition ?? window.webkitSpeechRecognition;
@@ -42,11 +42,14 @@ export function VoiceButton({ onText }: { onText: (text: string) => void }) {
 
   return (
     <div>
-      <Button variant={listening ? 'danger' : 'secondary'} className="w-full" onClick={toggle} aria-pressed={listening}>
-        <span aria-hidden="true">{listening ? '⏹️' : '🎤'}</span>
+      <Button variant={listening ? 'filled' : 'outlined'} size="m" fullWidth icon={listening ? 'stop' : 'mic'} onClick={toggle} aria-pressed={listening}>
         {listening ? 'Parar de ouvir' : 'Falar em vez de digitar'}
       </Button>
-      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 type-body-large text-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
