@@ -13,7 +13,7 @@ import { ExtendedFab } from '../../components/m3/Fab';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
-import { useDebounced, usePendingCount, useReports } from '../../lib/hooks';
+import { useDebounced, useDeviceFlag, usePendingCount, useReports } from '../../lib/hooks';
 import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { placeLabel } from '../../lib/place';
@@ -21,6 +21,7 @@ import { normalizeProtocol } from '../../lib/protocol';
 import { matchesQuery } from '../../lib/text';
 import type { CategoryId, Report } from '../../types';
 import { SupportButton } from './SupportButton';
+import { Tutorial } from './Tutorial';
 
 type StatusFilter = 'abertos' | 'resolvidos' | 'todos';
 
@@ -41,6 +42,7 @@ export default function PublicMap() {
   const [bairro, setBairro] = useState<string | null>(null);
   const [bairroSheet, setBairroSheet] = useState(false);
   const [bairroQuery, setBairroQuery] = useState('');
+  const [helpSeen, markHelpSeen] = useDeviceFlag('ajuda-vista');
   const [query, setQuery] = useState('');
   const [queryError, setQueryError] = useState<string | null>(null);
 
@@ -197,6 +199,8 @@ export default function PublicMap() {
           ))}
         </div>
       </header>
+
+      <Tutorial open={!helpSeen} onClose={markHelpSeen} />
 
       {/* Margem maior a direita (lado do polegar): da para rolar a tela sem arrastar o mapa */}
       <main className="relative mr-8 mb-[max(0.75rem,env(safe-area-inset-bottom))] ml-3 min-h-72 flex-1 overflow-hidden rounded-corner-xl">
