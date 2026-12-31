@@ -30,3 +30,70 @@ PWA em que o cidadão relata problemas urbanos (buracos, iluminação, lixo, ace
 | RF11 | Mapa de calor ponderado por confirmações, pinos por prioridade e filtros combinados |
 | RF12 | Fila ordenada por `(confirmações × dias em aberto) + bônus dengue + peso de equidade`, com o cálculo à mostra |
 | RF13 | Mudança de status restrita ao gestor; "Resolvido" exige foto do local corrigido |
+
+## Stack (custo zero)
+
+| Camada | Tecnologia |
+| :--- | :--- |
+| Linguagem | TypeScript |
+| Interface / build | React 19 + Vite + Tailwind CSS 4 |
+| PWA / offline | `vite-plugin-pwa` (Workbox) + IndexedDB |
+| Mapas | Leaflet + `leaflet.markercluster` + `leaflet.heat`, tiles OpenStreetMap |
+| Backend | Supabase (Postgres + PostGIS + Storage + RLS + Auth) |
+| Testes | Vitest |
+| Hospedagem | Netlify ou Cloudflare Pages |
+
+## Como rodar localmente
+
+Requisitos: Node.js 24+.
+
+```bash
+npm install
+npm run dev
+```
+
+Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no IndexedDB do próprio navegador, com relatos de exemplo em Teresina, Parnaíba e Picos, e o painel do gestor (`/gestor`) entra sem senha.
+
+| Comando | O que faz |
+| :--- | :--- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Checagem de tipos + build de produção com service worker |
+| `npm run preview` | Serve o build localmente |
+| `npm test` | Testes unitários |
+| `npm run icons` | Regenera os ícones da PWA |
+
+## Conectando ao Supabase
+
+1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
+2. No **SQL Editor**, execute [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). Ele cria tabelas, PostGIS, gatilhos, RLS e o bucket de fotos.
+3. Em **Authentication → Users**, crie o usuário do gestor e autorize-o:
+   ```sql
+   insert into managers (user_id) values ('<uuid-do-usuario>');
+   ```
+4. Copie `.env.example` para `.env.local` e preencha com a **URL** e a **anon key** (Project Settings → API):
+   ```bash
+   VITE_SUPABASE_URL=https://<projeto>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon key>
+   ```
+5. Rode `npm run dev` de novo.
+
+Os municípios usam polígonos simplificados. Para produção, substitua pelos limites oficiais do IBGE em `src/lib/municipalities.ts` e na tabela `municipalities`.
+
+## Deploy
+
+Netlify ou Cloudflare Pages: comando `npm run build`, pasta `dist`, e as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no painel. O arquivo `public/_redirects` já trata as rotas da SPA.
+
+## Estrutura
+
+```text
+src/
+  components/    # Botões acessíveis, barra de progresso, badges, bottom sheet, linha do tempo
+  features/
+    citizen/     # Mapa público, registro em 4 passos, protocolo e validação Antes/Depois
+    manager/     # Login, mapa de calor, filtros, fila de prioridade e resolução
+  lib/           # API (Supabase/demo), geofencing, score, protocolo, compressão, IndexedDB, fila offline
+  types/         # Tipos TypeScript
+supabase/
+  migrations/    # Schema, RLS e Storage
+scripts/         # Gerador de ícones (TypeScript, roda direto no Node)
+```
