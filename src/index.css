@@ -66,6 +66,7 @@ body {
 
 .leaflet-container {
   font: inherit;
+  isolation: isolate;
 }
 
 /* Controles do Leaflet no padrao M3: botoes de 48dp (RNF04), cores do tema */
