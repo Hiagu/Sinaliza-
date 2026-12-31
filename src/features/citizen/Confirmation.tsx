@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Icon } from '../../components/Icon';
+import { Button, buttonClasses } from '../../components/m3/Button';
 import { whatsappShareUrl } from '../../lib/protocol';
+import { showSnackbar } from '../../lib/snackbar';
 
 /** Confirmacao (RF08): protocolo anonimo, copia rapida e compartilhamento no WhatsApp. */
 export function Confirmation({ protocol, queued }: { protocol: string; queued: boolean }) {
@@ -10,52 +13,60 @@ export function Confirmation({ protocol, queued }: { protocol: string; queued: b
     try {
       await navigator.clipboard.writeText(protocol);
       setCopied(true);
+      showSnackbar('Protocolo copiado');
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      setCopied(false);
+      showSnackbar('Não foi possível copiar. Anote o protocolo.');
     }
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-5 p-6 text-center">
-      <div className="text-6xl" aria-hidden="true">{queued ? '📶' : '✅'}</div>
-      <h1 className="text-2xl font-bold">{queued ? 'Relato guardado no aparelho' : 'Relato enviado!'}</h1>
-      <p className="text-muted">
-        {queued
-          ? 'Você está sem internet. Vamos enviar sozinho assim que a conexão voltar — não precisa fazer nada.'
-          : 'Obrigado por cuidar da sua cidade. Guarde o número abaixo para acompanhar.'}
-      </p>
-
-      <div className="rounded-3xl bg-primary-container p-5">
-        <p className="text-sm font-medium text-primary-dark">Seu protocolo</p>
-        <p className="mt-1 font-mono text-3xl font-bold tracking-wider text-primary-dark" aria-live="polite">
-          {protocol}
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 bg-surface p-6">
+      <span
+        className={`grid size-24 place-items-center self-center rounded-corner-xxl ${queued ? 'bg-tertiary-container text-on-tertiary-container' : 'bg-primary text-on-primary'}`}
+        aria-hidden="true"
+      >
+        <Icon name={queued ? 'cloud_upload' : 'task_alt'} size={48} />
+      </span>
+      <div className="space-y-2 text-center">
+        <h1 className="type-headline-medium-emphasized">{queued ? 'Relato guardado no aparelho' : 'Relato enviado'}</h1>
+        <p className="type-body-large text-on-surface-variant">
+          {queued
+            ? 'Você está sem internet. Vamos enviar sozinho assim que a conexão voltar, não precisa fazer nada.'
+            : 'Obrigado por cuidar da sua cidade. Guarde o número abaixo para acompanhar.'}
         </p>
-        <p className="mt-2 text-sm text-primary-dark">Anônimo: não guardamos seu nome, telefone ou CPF.</p>
+      </div>
+
+      <div className="rounded-corner-xl bg-primary-container p-6 text-center text-on-primary-container">
+        <p className="type-title-medium">Seu protocolo</p>
+        <p className="mt-1 font-mono type-headline-medium-emphasized tracking-wider">{protocol}</p>
+        <p className="mt-3 flex items-center justify-center gap-2 type-body-large">
+          <Icon name="lock" size={20} />
+          Anônimo: não guardamos nome, telefone ou CPF.
+        </p>
       </div>
 
       <div className="grid gap-3">
-        <button
-          type="button"
-          onClick={() => void copy()}
-          className="min-h-12 rounded-full bg-primary-container px-6 font-semibold text-primary-dark"
-        >
-          {copied ? '✓ Copiado!' : '📋 Copiar protocolo'}
-        </button>
+        <Button variant="tonal" size="m" icon={copied ? 'check' : 'content_copy'} onClick={() => void copy()}>
+          {copied ? 'Copiado' : 'Copiar protocolo'}
+        </Button>
         <a
           href={whatsappShareUrl(protocol, window.location.origin)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#1a7f37] px-6 font-semibold text-white"
+          className={buttonClasses({ variant: 'outlined', size: 'm' })}
         >
-          <span aria-hidden="true">💬</span> Enviar no WhatsApp
+          <Icon name="share" />
+          Enviar no WhatsApp
         </a>
         {!queued && (
-          <Link to={`/protocolo/${protocol}`} className="flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-on-primary">
+          <Link to={`/protocolo/${protocol}`} className={buttonClasses({ variant: 'filled', size: 'm' })}>
+            <Icon name="manage_search" />
             Acompanhar relato
           </Link>
         )}
-        <Link to="/" className="flex min-h-12 items-center justify-center rounded-full px-6 font-semibold text-primary">
+        <Link to="/" className={buttonClasses({ variant: 'text', size: 'm' })}>
+          <Icon name="map" />
           Voltar ao mapa
         </Link>
       </div>
