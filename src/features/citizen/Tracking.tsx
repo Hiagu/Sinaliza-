@@ -12,6 +12,7 @@ import { getCategory } from '../../lib/categories';
 import { getMunicipality } from '../../lib/municipalities';
 import { outbox } from '../../lib/outbox';
 import { normalizeProtocol } from '../../lib/protocol';
+import { placeLabel } from '../../lib/place';
 import type { Report, ReportDraft } from '../../types';
 import { ResolutionCheck } from './ResolutionCheck';
 import { SupportButton } from './SupportButton';
@@ -142,8 +143,7 @@ export default function Tracking() {
                 <div>
                   <dt className="type-title-medium text-on-surface-variant">Local</dt>
                   <dd className="type-body-large">
-                    {report.neighborhood ? `${report.neighborhood}, ` : ''}
-                    {getMunicipality(report.municipalityId)?.name ?? report.municipalityId}
+                    {placeLabel(report)} – {getMunicipality(report.municipalityId)?.name ?? report.municipalityId}
                   </dd>
                 </div>
                 <div>

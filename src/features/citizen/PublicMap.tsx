@@ -8,6 +8,7 @@ import { BottomSheet } from '../../components/m3/BottomSheet';
 import { Button } from '../../components/m3/Button';
 import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
 import { FilterChip } from '../../components/m3/Chip';
+import { TextField } from '../../components/m3/TextField';
 import { ExtendedFab } from '../../components/m3/Fab';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { CATEGORIES, getCategory } from '../../lib/categories';
@@ -15,7 +16,9 @@ import { formatDate } from '../../lib/format';
 import { useDebounced, usePendingCount, useReports } from '../../lib/hooks';
 import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
+import { placeLabel } from '../../lib/place';
 import { normalizeProtocol } from '../../lib/protocol';
+import { matchesQuery } from '../../lib/text';
 import type { CategoryId, Report } from '../../types';
 import { SupportButton } from './SupportButton';
 
@@ -35,6 +38,9 @@ export default function PublicMap() {
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('abertos');
   const [selected, setSelected] = useState<Report | null>(null);
+  const [bairro, setBairro] = useState<string | null>(null);
+  const [bairroSheet, setBairroSheet] = useState(false);
+  const [bairroQuery, setBairroQuery] = useState('');
   const [query, setQuery] = useState('');
   const [queryError, setQueryError] = useState<string | null>(null);
 
@@ -50,16 +56,21 @@ export default function PublicMap() {
     () =>
       reports.filter((r) => {
         if (debCategory && r.category !== debCategory) return false;
+        if (bairro && r.neighborhood !== bairro) return false;
         if (debStatus === 'abertos') return r.status !== 'resolvido';
         if (debStatus === 'resolvidos') return r.status === 'resolvido';
         return true;
       }),
-    [reports, debCategory, debStatus],
+    [reports, debCategory, debStatus, bairro],
   );
 
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
-    const map = createBaseMap(mapEl.current, [MUNICIPALITIES[0].center.lat, MUNICIPALITIES[0].center.lng], 12, 'topright');
+    const mun = MUNICIPALITIES[0];
+    const map = createBaseMap(mapEl.current, [mun.center.lat, mun.center.lng], 14, 'topright');
+    // Fora do municipio atendido o mapa fica esmaecido
+    const world: L.LatLngTuple[] = [[-89, -179], [-89, 179], [89, 179], [89, -179]];
+    L.polygon([world, mun.polygon.map((p) => [p.lat, p.lng] as L.LatLngTuple)], { className: 'snz-fora', interactive: false }).addTo(map);
     const cluster = new MarkerClusterGroup({
       showCoverageOnHover: false,
       maxClusterRadius: 50,
@@ -83,6 +94,15 @@ export default function PublicMap() {
       clusterRef.current = null;
     };
   }, []);
+
+  // Bairro escolhido: aproxima o mapa da area do bairro (sem desenhar divisoes)
+  useEffect(() => {
+    const map = mapRef.current;
+    const n = bairro ? MUNICIPALITIES[0].neighborhoods.find((x) => x.name === bairro) : null;
+    if (!map || !n) return;
+    if (n.polygon) map.flyToBounds(L.latLngBounds(n.polygon.map((p) => [p.lat, p.lng] as L.LatLngTuple)), { padding: [32, 32], maxZoom: 16 });
+    else map.flyTo([n.center.lat, n.center.lng], 15);
+  }, [bairro]);
 
   useEffect(() => {
     setSelected((cur) => (cur ? (reports.find((r) => r.id === cur.id) ?? cur) : cur));
@@ -164,6 +184,9 @@ export default function PublicMap() {
         <ConnectedButtonGroup label="Situação dos relatos" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
 
         <div role="group" aria-label="Filtrar por categoria (toque de novo para mostrar todas)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+          <FilterChip icon="location_on" selected={!!bairro} onClick={() => setBairroSheet(true)}>
+            {bairro ?? 'Bairro'}
+          </FilterChip>
           {CATEGORIES.map((c) => (
             <FilterChip key={c.id} icon={c.icon} selected={category === c.id} onClick={() => setCategory(category === c.id ? null : c.id)}>
               {c.label}
@@ -208,6 +231,44 @@ export default function PublicMap() {
         </div>
       </main>
 
+      <BottomSheet
+        open={bairroSheet}
+        onClose={() => {
+          setBairroSheet(false);
+          setBairroQuery('');
+        }}
+        title="Escolha o bairro"
+      >
+        <TextField label="Pesquisar bairro" leadingIcon="search" value={bairroQuery} onChange={(e) => setBairroQuery(e.target.value)} autoComplete="off" />
+        <ul className="-mx-2 mt-2" aria-label="Bairros">
+          {[
+            { name: null as string | null, label: 'Todos os bairros', detail: undefined as string | undefined },
+            ...MUNICIPALITIES[0].neighborhoods.map((n) => ({ name: n.name, label: n.name, detail: n.officialName !== n.name ? n.officialName : undefined })),
+          ]
+            .filter((o) => !bairroQuery || (o.name && matchesQuery(`${o.label} ${o.detail ?? ''}`, bairroQuery)))
+            .map((o) => (
+              <li key={o.label}>
+                <button
+                  type="button"
+                  aria-pressed={bairro === o.name}
+                  onClick={() => {
+                    setBairro(o.name);
+                    setBairroSheet(false);
+                    setBairroQuery('');
+                  }}
+                  className="state-layer flex min-h-14 w-full items-center gap-4 rounded-corner-lg px-4 text-left type-body-large text-on-surface"
+                >
+                  <Icon name={bairro === o.name ? 'check' : 'location_on'} className={bairro === o.name ? 'text-primary' : 'text-on-surface-variant'} />
+                  <span className="py-2">
+                    <span className="block">{o.label}</span>
+                    {o.detail && <span className="block text-on-surface-variant">{o.detail}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+        </ul>
+      </BottomSheet>
+
       <BottomSheet open={!!selected} onClose={() => setSelected(null)} title="Relato no mapa">
         {selected && (
           <div className="space-y-4">
@@ -226,7 +287,7 @@ export default function PublicMap() {
             <ul className="space-y-2 type-body-large">
               <li className="flex items-center gap-3 text-on-surface-variant">
                 <Icon name="location_on" />
-                {selected.neighborhood ? `Bairro ${selected.neighborhood}` : 'Bairro não informado'}
+                {placeLabel(selected)}
               </li>
               <li className="flex items-center gap-3 text-on-surface-variant">
                 <Icon name="schedule" />

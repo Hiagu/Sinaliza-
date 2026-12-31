@@ -13,6 +13,7 @@ interface ReportRow {
   lng: number;
   municipality_id: string;
   neighborhood: string | null;
+  street: string | null;
   description: string;
   photo_far_path: string | null;
   photo_near_path: string | null;
@@ -28,7 +29,7 @@ interface ReportRow {
 }
 
 const LIST_COLUMNS =
-  'id,protocol,category,status,lat,lng,municipality_id,neighborhood,description,photo_far_path,photo_near_path,resolved_photo_path,created_at,updated_at,resolved_at,confirmations,last_confirmation_at,validations_ok,validations_reopen';
+  'id,protocol,category,status,lat,lng,municipality_id,neighborhood,street,description,photo_far_path,photo_near_path,resolved_photo_path,created_at,updated_at,resolved_at,confirmations,last_confirmation_at,validations_ok,validations_reopen';
 
 /** URL publica montada no cliente a partir do caminho validado no banco (nunca URL livre). */
 type PathToUrl = (path: string | null) => string | null;
@@ -46,6 +47,7 @@ function toReport(row: ReportRow, toUrl: PathToUrl): Report {
     lng: row.lng,
     municipalityId: row.municipality_id,
     neighborhood: row.neighborhood,
+    street: row.street,
     description: row.description,
     photoFarUrl: toUrl(row.photo_far_path),
     photoNearUrl: toUrl(row.photo_near_path),
@@ -127,6 +129,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
               lng: d.lng,
               municipality_id: d.municipalityId,
               neighborhood: d.neighborhood,
+              street: d.street,
               description: d.description,
               photo_far_path: photoFar,
               photo_near_path: photoNear,

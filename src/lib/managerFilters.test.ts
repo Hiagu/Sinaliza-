@@ -8,7 +8,7 @@ const hoursAgo = (h: number) => new Date(now.getTime() - h * 3_600_000).toISOStr
 describe('applyManagerFilter', () => {
   const reports = [
     makeReport({ id: 'a', category: 'dengue', createdAt: hoursAgo(24) }),
-    makeReport({ id: 'b', municipalityId: 'picos', neighborhood: 'Centro', createdAt: hoursAgo(24 * 20) }),
+    makeReport({ id: 'b', municipalityId: 'outro-municipio', neighborhood: 'Centro', createdAt: hoursAgo(24 * 20) }),
     makeReport({ id: 'c', status: 'resolvido', validationsReopen: 2, validationsOk: 1 }),
     makeReport({ id: 'd', status: 'resolvido', validationsOk: 3 }),
   ];
@@ -18,7 +18,7 @@ describe('applyManagerFilter', () => {
     expect(ids({})).toEqual(['a', 'b']);
   });
   it('combina municipio, categoria e periodo', () => {
-    expect(ids({ municipalityId: 'picos' })).toEqual(['b']);
+    expect(ids({ municipalityId: 'outro-municipio' })).toEqual(['b']);
     expect(ids({ category: 'dengue' })).toEqual(['a']);
     expect(ids({ periodDays: 7 })).toEqual(['a']);
   });
@@ -44,12 +44,12 @@ describe('heatIntensity e criticalAreas', () => {
     const areas = criticalAreas(
       [
         makeReport({ id: '1', neighborhood: 'Centro', createdAt: hoursAgo(24) }),
-        makeReport({ id: '2', neighborhood: 'Vale do Gavião', createdAt: hoursAgo(24) }),
-        makeReport({ id: '3', neighborhood: 'Vale do Gavião', createdAt: hoursAgo(24) }),
+        makeReport({ id: '2', neighborhood: 'Petecas', createdAt: hoursAgo(24) }),
+        makeReport({ id: '3', neighborhood: 'Petecas', createdAt: hoursAgo(24) }),
       ],
       5,
       now,
     );
-    expect(areas[0]).toMatchObject({ neighborhood: 'Vale do Gavião', open: 2 });
+    expect(areas[0]).toMatchObject({ neighborhood: 'Petecas', open: 2 });
   });
 });

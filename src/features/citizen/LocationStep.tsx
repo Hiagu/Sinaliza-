@@ -3,21 +3,23 @@ import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Button } from '../../components/m3/Button';
 import { LoadingIndicator } from '../../components/m3/Progress';
-import { SelectField } from '../../components/m3/TextField';
+import { TextField } from '../../components/m3/TextField';
 import { findMunicipality, nearestNeighborhood } from '../../lib/geo';
 import { categoryIcon, createBaseMap } from '../../lib/leaflet';
-import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
+import { MUNICIPALITIES } from '../../lib/municipalities';
+import { nearestStreet, placeLabel, searchStreets, type Street } from '../../lib/place';
 import type { CategoryId, LatLng, Municipality } from '../../types';
 
 export interface LocationValue {
   point: LatLng;
   municipality: Municipality;
   neighborhood: string | null;
+  street: string | null;
 }
 
 type GpsState = 'idle' | 'locating' | 'denied' | 'outside' | 'ok';
 
-/** Passo 3 (RF04): GPS com pino confirmavel + geofencing municipal + escolha manual. */
+/** Passo 3 (RF04): GPS ou busca de rua, pino confirmavel e geofencing municipal. */
 export function LocationStep({
   category,
   value,
@@ -32,16 +34,21 @@ export function LocationStep({
   const markerRef = useRef<L.Marker | null>(null);
   const [gps, setGps] = useState<GpsState>('idle');
   const [outside, setOutside] = useState(false);
+  const [streetQuery, setStreetQuery] = useState('');
+  const suggestions = searchStreets(streetQuery);
 
-  function place(p: LatLng, fly = true) {
+  /** Marca o ponto; rua e bairro vem da rua escolhida ou da rua mais proxima do pino. */
+  function place(p: LatLng, fly = true, chosen?: Street) {
     const m = findMunicipality(p);
     setOutside(!m);
+    const street = chosen ?? nearestStreet(p);
     onChange(
       m
         ? {
             point: p,
             municipality: m,
-            neighborhood: nearestNeighborhood(p, m)?.name ?? null,
+            neighborhood: chosen?.neighborhood ?? nearestNeighborhood(p, m)?.name ?? street?.neighborhood ?? null,
+            street: street?.name ?? null,
           }
         : null,
     );
@@ -67,7 +74,7 @@ export function LocationStep({
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
     const start = value?.point ?? MUNICIPALITIES[0].center;
-    const map = createBaseMap(mapEl.current, [start.lat, start.lng], value ? 17 : 12);
+    const map = createBaseMap(mapEl.current, [start.lat, start.lng], value ? 17 : 14);
     map.on('click', (e: L.LeafletMouseEvent) => place({ lat: e.latlng.lat, lng: e.latlng.lng }, false));
     mapRef.current = map;
     if (value) place(value.point, false);
@@ -96,11 +103,12 @@ export function LocationStep({
     );
   }
 
-  function chooseMunicipality(id: string) {
-    const m = getMunicipality(id);
-    if (!m) return;
+  function chooseStreet(s: Street) {
     setGps('idle');
-    place(m.center);
+    setStreetQuery('');
+    place({ lat: s.lat, lng: s.lng }, true, s);
+    // Traz o mapa de volta para a tela, com o pino visivel no centro
+    mapEl.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   return (
@@ -110,26 +118,56 @@ export function LocationStep({
       </div>
       <p className="type-body-large text-on-surface-variant">Toque no mapa ou arraste o pino até o local exato.</p>
 
+      <div>
+        <TextField
+          label="Pesquise a rua"
+          leadingIcon="search"
+          value={streetQuery}
+          onChange={(e) => setStreetQuery(e.target.value)}
+          placeholder="Ex.: Avenida Pádua Mendes"
+          autoComplete="off"
+          supportingText={streetQuery.trim().length >= 2 && !suggestions.length ? 'Nenhuma rua encontrada. Toque no mapa para marcar o local.' : undefined}
+        />
+        {suggestions.length > 0 && (
+          <ul aria-label="Ruas encontradas" className="mt-2 overflow-hidden rounded-corner-lg bg-surface-container">
+            {suggestions.map((s) => (
+              <li key={s.name}>
+                <button
+                  type="button"
+                  onClick={() => chooseStreet(s)}
+                  className="state-layer flex min-h-14 w-full items-center gap-4 px-4 py-2 text-left"
+                >
+                  <Icon name="location_on" className="text-on-surface-variant" />
+                  <span>
+                    <span className="block type-body-large text-on-surface">{s.name}</span>
+                    {s.neighborhood && <span className="block type-body-large text-on-surface-variant">Bairro {s.neighborhood}</span>}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
       <div aria-live="polite" className="space-y-2">
         {gps === 'locating' && <LoadingIndicator inline label="Buscando sua localização…" />}
         {gps === 'denied' && (
           <p className="flex gap-3 rounded-corner-lg bg-surface-container-high p-4 type-body-large">
             <Icon name="info" className="text-on-surface-variant" />
-            Não conseguimos usar o GPS. Escolha a cidade abaixo e marque no mapa.
+            Não conseguimos usar o GPS. Pesquise a rua acima ou toque no mapa.
           </p>
         )}
         {outside && (
           <p role="alert" className="flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
             <Icon name="warning" />
-            Este ponto fica fora das cidades atendidas pelo Sinaliza. Escolha uma cidade da lista.
+            Este ponto fica fora de {MUNICIPALITIES[0].name}. Pesquise a rua acima ou toque no mapa dentro da cidade.
           </p>
         )}
         {value && !outside && (
           <p className="flex gap-3 rounded-corner-lg bg-primary-container p-4 type-body-large text-on-primary-container">
             <Icon name="location_on" />
             <span>
-              <strong className="type-body-large-emphasized">Está certo?</strong> {value.neighborhood ? `Perto do bairro ${value.neighborhood}, ` : ''}
-              {value.municipality.name} – {value.municipality.uf}
+              <strong className="type-body-large-emphasized">Está certo?</strong> {placeLabel(value)}. {value.municipality.name} – {value.municipality.uf}
             </span>
           </p>
         )}
@@ -138,16 +176,6 @@ export function LocationStep({
       <Button variant="tonal" size="m" fullWidth icon="my_location" onClick={locate} disabled={gps === 'locating'}>
         Usar minha localização
       </Button>
-      <SelectField label="Ou escolha a cidade" value={value?.municipality.id ?? ''} onChange={(e) => chooseMunicipality(e.target.value)}>
-        <option value="" disabled>
-          Escolher cidade…
-        </option>
-        {MUNICIPALITIES.map((m) => (
-          <option key={m.id} value={m.id}>
-            {m.name} – {m.uf}
-          </option>
-        ))}
-      </SelectField>
     </div>
   );
 }
