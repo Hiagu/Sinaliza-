@@ -43,8 +43,10 @@ function seedReports(): Report[] {
       const status = statuses[Math.floor(rnd() * statuses.length)];
       const confirmations = Math.floor(rnd() ** 2 * 25);
       const history: Report['history'] = [{ status: 'recebido', at: created.toISOString() }];
-      if (status !== 'recebido') history.push({ status: 'em_analise', at: new Date(created.getTime() + 86_400_000).toISOString() });
-      if (status === 'resolvido') history.push({ status: 'resolvido', at: new Date(created.getTime() + 3 * 86_400_000).toISOString() });
+      // Datas de andamento nunca passam de agora (relatos de hoje nao "resolvem no futuro")
+      const later = (days: number) => new Date(Math.min(Date.now(), created.getTime() + days * 86_400_000)).toISOString();
+      if (status !== 'recebido') history.push({ status: 'em_analise', at: later(1) });
+      if (status === 'resolvido') history.push({ status: 'resolvido', at: later(3) });
       const last = history[history.length - 1].at;
       out.push({
         id: `demo-${m.id}-${i}`,
@@ -74,7 +76,7 @@ function seedReports(): Report[] {
   return out;
 }
 
-const SEED_VERSION = 'piripiri-2';
+const SEED_VERSION = 'piripiri-4';
 
 async function ensureSeeded() {
   if ((await idb.get<string | boolean>('meta', 'seeded')) === SEED_VERSION) return;
