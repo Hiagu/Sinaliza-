@@ -1,0 +1,106 @@
+import { HeatLayer } from 'leaflet.heat';
+import * as L from 'leaflet';
+import { useEffect, useRef } from 'react';
+import { getCategory } from '../../lib/categories';
+import { createBaseMap, reportAriaLabel } from '../../lib/leaflet';
+import { heatIntensity, isHot } from '../../lib/managerFilters';
+import { MUNICIPALITIES } from '../../lib/municipalities';
+import { priorityScore } from '../../lib/score';
+import type { Report } from '../../types';
+
+export type MapMode = 'calor' | 'prioridade';
+
+/** RNF01: limite de pontos renderizados por viewport no mapa de calor. */
+const MAX_HEAT_POINTS = 2000;
+
+function tierColor(score: number): string {
+  if (score >= 150) return '#b3261e';
+  if (score >= 60) return '#8a5300';
+  return '#0b57d0';
+}
+
+/** Pino com icone da categoria + numero do score (nunca so cor). */
+function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
+  const c = getCategory(r.category);
+  return L.divIcon({
+    className: '',
+    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="background:${tierColor(score)}"><span aria-hidden="true">${c.icon}</span></div><div style="position:absolute;top:-10px;left:26px;background:#fff;color:#1f1f1f;border-radius:9999px;padding:0 6px;font:700 12px/18px system-ui;box-shadow:0 1px 3px rgb(0 0 0/.3)">${score}</div>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 40],
+  });
+}
+
+/** Mapa analitico do gestor (RF11): calor ponderado por confirmacoes ou pinos por prioridade. */
+export function ManagerMap({
+  reports,
+  mode,
+  focus,
+  onSelect,
+}: {
+  reports: Report[];
+  mode: MapMode;
+  focus: Report | null;
+  onSelect: (r: Report) => void;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerRef = useRef<L.Layer | null>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+
+  useEffect(() => {
+    if (!el.current || mapRef.current) return;
+    const c = MUNICIPALITIES[0].center;
+    mapRef.current = createBaseMap(el.current, [c.lat, c.lng], 12);
+    return () => {
+      mapRef.current?.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    function render() {
+      if (!map) return;
+      if (layerRef.current) map.removeLayer(layerRef.current);
+      const now = new Date();
+      if (mode === 'calor') {
+        const bounds = map.getBounds().pad(0.2);
+        const points = reports
+          .filter((r) => bounds.contains([r.lat, r.lng]))
+          .slice(0, MAX_HEAT_POINTS)
+          .map((r) => [r.lat, r.lng, heatIntensity(r)] as L.LatLngTuple);
+        layerRef.current = new HeatLayer(points, { radius: 28, blur: 20, max: 1, minOpacity: 0.3 }) as unknown as L.Layer;
+      } else {
+        const group = L.layerGroup();
+        for (const r of reports) {
+          const score = priorityScore(r, now).total;
+          L.marker([r.lat, r.lng], {
+            icon: priorityIcon(r, score, isHot(r, now)),
+            title: `${reportAriaLabel(r)} — prioridade ${score}`,
+            alt: `${reportAriaLabel(r)} — prioridade ${score}`,
+            zIndexOffset: score,
+          })
+            .on('click', () => onSelectRef.current(r))
+            .addTo(group);
+        }
+        layerRef.current = group;
+      }
+      map.addLayer(layerRef.current);
+    }
+
+    render();
+    if (mode === 'calor') map.on('moveend', render);
+    return () => {
+      map.off('moveend', render);
+    };
+  }, [reports, mode]);
+
+  useEffect(() => {
+    if (focus && mapRef.current) mapRef.current.setView([focus.lat, focus.lng], 17);
+  }, [focus]);
+
+  return <div ref={el} className="h-full min-h-[50vh] w-full" role="region" aria-label="Mapa analítico de relatos" />;
+}
