@@ -2,7 +2,7 @@ import { FilterChip } from '../../components/m3/Chip';
 import { SelectField } from '../../components/m3/TextField';
 import { CATEGORIES } from '../../lib/categories';
 import type { ManagerFilter } from '../../lib/managerFilters';
-import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
+import { getMunicipality } from '../../lib/municipalities';
 
 /** Filtros avancados do gestor (RF11). `showStatus=false` nas abas que ja mostram todas as situacoes. */
 export function ManagerFilters({
@@ -15,23 +15,12 @@ export function ManagerFilters({
   showStatus?: boolean;
 }) {
   const set = <K extends keyof ManagerFilter>(k: K, v: ManagerFilter[K]) => onChange({ ...value, [k]: v });
-  const neighborhoods = value.municipalityId === 'todos' ? [] : (getMunicipality(value.municipalityId)?.neighborhoods ?? []);
+  // So existe um municipio atendido (Piripiri), entao nao ha escolha de municipio: o filtro ja vem com ele
+  const neighborhoods = getMunicipality(value.municipalityId)?.neighborhoods ?? [];
 
   return (
     <div role="group" aria-label="Filtros do painel" className="space-y-3">
-      <div className={`grid grid-cols-2 gap-3 ${showStatus ? 'md:grid-cols-5' : 'md:grid-cols-4'}`}>
-        <SelectField
-          label="Município"
-          value={value.municipalityId}
-          onChange={(e) => onChange({ ...value, municipalityId: e.target.value, neighborhood: 'todos' })}
-        >
-          <option value="todos">Todos os municípios</option>
-          {MUNICIPALITIES.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </SelectField>
+      <div className={`grid grid-cols-2 gap-3 ${showStatus ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
         <SelectField label="Bairro" value={value.neighborhood} disabled={!neighborhoods.length} onChange={(e) => set('neighborhood', e.target.value)}>
           <option value="todos">Todos os bairros</option>
           {neighborhoods.map((n) => (
