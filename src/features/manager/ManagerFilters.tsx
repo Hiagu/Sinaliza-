@@ -38,7 +38,7 @@ export function ManagerFilters({ value, onChange }: { value: ManagerFilter; onCh
         <select className={selectClass} value={value.category} onChange={(e) => set('category', e.target.value as ManagerFilter['category'])}>
           <option value="todas">Todas</option>
           {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.icon} {c.label}</option>
+            <option key={c.id} value={c.id}>{c.label}</option>
           ))}
         </select>
       </label>

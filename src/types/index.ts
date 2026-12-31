@@ -1,3 +1,5 @@
+import type { IconName } from '../lib/icons';
+
 export type CategoryId = 'buraco' | 'iluminacao' | 'lixo' | 'acessibilidade' | 'dengue' | 'outro';
 
 export type Status = 'recebido' | 'em_analise' | 'resolvido';
@@ -5,10 +7,14 @@ export type Status = 'recebido' | 'em_analise' | 'resolvido';
 export interface Category {
   id: CategoryId;
   label: string;
-  /** Pictograma (nunca dependemos so da cor — RNF04) */
-  icon: string;
-  /** Cor de destaque com contraste AA sobre branco */
+  /** Icone Material Symbols (nunca dependemos so da cor — RNF04) */
+  icon: IconName;
+  /** Cor da categoria (token gerado em theme.css, AA nos temas claro e escuro) */
   color: string;
+  /** Cor do conteudo sobre `color` */
+  onColor: string;
+  container: string;
+  onContainer: string;
   hint: string;
 }
 
