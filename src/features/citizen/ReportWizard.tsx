@@ -16,6 +16,7 @@ import { submitReport } from '../../lib/outbox';
 import { generateProtocol } from '../../lib/protocol';
 import type { CategoryId, Report } from '../../types';
 import { Confirmation } from './Confirmation';
+import { placeLabel } from '../../lib/place';
 import { LocationStep, type LocationValue } from './LocationStep';
 import { PhotoCard } from './PhotoCard';
 import { SupportButton } from './SupportButton';
@@ -94,6 +95,7 @@ export default function ReportWizard() {
         lng: location.point.lng,
         municipalityId: location.municipality.id,
         neighborhood: location.neighborhood,
+        street: location.street,
         description: description.trim().slice(0, MAX_DESCRIPTION),
         photoFar,
         photoNear,
@@ -223,8 +225,7 @@ export default function ReportWizard() {
               </p>
               <p className="flex items-center gap-3 type-body-large">
                 <Icon name="location_on" className="text-on-surface-variant" />
-                {location.neighborhood ? `${location.neighborhood}, ` : ''}
-                {location.municipality.name}
+                {placeLabel(location)} – {location.municipality.name}
               </p>
             </Card>
 
