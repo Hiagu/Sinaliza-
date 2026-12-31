@@ -12,6 +12,12 @@ export function createBaseMap(el: HTMLElement, center: L.LatLngExpression, zoom 
     maxZoom: 19,
     attribution: OSM_ATTRIBUTION,
   }).addTo(map);
+  // Redesenha os blocos quando o conteiner muda de tamanho (girar a tela, redimensionar a janela)
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(() => map.invalidateSize({ debounceMoveend: true }));
+    ro.observe(el);
+    map.on('unload', () => ro.disconnect());
+  }
   return map;
 }
 
