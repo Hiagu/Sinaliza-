@@ -42,6 +42,7 @@ import chevronRightSvg from '@material-symbols/svg-400/rounded/chevron_right.svg
 import downloadDoneSvg from '@material-symbols/svg-400/rounded/download_done.svg?raw';
 import personSvg from '@material-symbols/svg-400/rounded/person.svg?raw';
 import lockSvg from '@material-symbols/svg-400/rounded/lock.svg?raw';
+import helpSvg from '@material-symbols/svg-400/rounded/help.svg?raw';
 import barChartSvg from '@material-symbols/svg-400/rounded/bar_chart.svg?raw';
 import historySvg from '@material-symbols/svg-400/rounded/history.svg?raw';
 import locationCitySvg from '@material-symbols/svg-400/rounded/location_city.svg?raw';
@@ -98,6 +99,7 @@ export const ICONS = {
   download_done: pathOf(downloadDoneSvg),
   person: pathOf(personSvg),
   lock: pathOf(lockSvg),
+  help: pathOf(helpSvg),
   bar_chart: pathOf(barChartSvg),
   history: pathOf(historySvg),
   location_city: pathOf(locationCitySvg),
