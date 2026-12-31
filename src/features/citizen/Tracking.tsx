@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Timeline } from '../../components/Timeline';
-import { CategoryBadge, formatDate, Spinner, StatusBadge } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
+import { Card } from '../../components/m3/Card';
+import { LoadingIndicator } from '../../components/m3/Progress';
+import { buttonClasses } from '../../components/m3/Button';
+import { formatDate } from '../../lib/format';
 import { api } from '../../lib/api';
 import { getCategory } from '../../lib/categories';
 import { getMunicipality } from '../../lib/municipalities';
@@ -63,37 +68,58 @@ export default function Tracking() {
   }, [load]);
 
   return (
-    <div className="mx-auto min-h-dvh max-w-lg">
-      <header className="sticky top-0 z-10 flex items-center gap-2 bg-surface px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-        <Link to="/" className="grid size-12 place-items-center rounded-full text-2xl hover:bg-surface-dim" aria-label="Voltar ao mapa">
-          ←
-        </Link>
-        <div>
-          <h1 className="text-xl font-bold">Acompanhar relato</h1>
-          {protocol && <p className="font-mono text-sm text-muted">{protocol}</p>}
+    <div className="mx-auto min-h-dvh max-w-xl bg-surface">
+      <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)]">
+        <div className="flex h-16 items-center gap-1 px-1">
+          <Link
+            to="/"
+            className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant"
+            aria-label="Voltar ao mapa"
+            title="Voltar ao mapa"
+          >
+            <Icon name="arrow_back" />
+          </Link>
+          <div className="min-w-0">
+            <h1 className="truncate type-title-large-emphasized">Acompanhar relato</h1>
+            {protocol && <p className="font-mono type-body-large text-on-surface-variant">{protocol}</p>}
+          </div>
         </div>
       </header>
 
-      <main className="space-y-5 px-4 pb-8">
-        {loading && <Spinner label="Buscando protocolo…" />}
+      <main className="space-y-6 px-4 pt-2 pb-10">
+        {loading && <LoadingIndicator label="Buscando protocolo…" />}
 
         {!loading && !protocol && (
-          <p role="alert" className="rounded-2xl bg-danger/10 p-4 font-medium text-danger">Protocolo inválido. Confira o código, ex.: SNZ-7K3M-Q9PA.</p>
+          <p role="alert" className="flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
+            <Icon name="error" />
+            Protocolo inválido. Confira o código, ex.: SNZ-7K3M-Q9PA.
+          </p>
         )}
 
         {!loading && protocol && !report && pending && (
-          <div role="status" className="space-y-2 rounded-3xl bg-[#fff4e0] p-5 text-warning">
-            <p className="text-lg font-bold">📶 Aguardando conexão</p>
-            <p>Este relato está guardado no seu aparelho e será enviado sozinho quando a internet voltar.</p>
+          <div role="status" className="space-y-3 rounded-corner-xl bg-tertiary-container p-5 text-on-tertiary-container">
+            <p className="flex items-center gap-3 type-title-large-emphasized">
+              <Icon name="cloud_upload" />
+              Aguardando conexão
+            </p>
+            <p className="type-body-large">Este relato está guardado no seu aparelho e será enviado sozinho quando a internet voltar.</p>
             <CategoryBadge id={pending.category} />
           </div>
         )}
 
         {!loading && protocol && !report && !pending && (
-          <div role="alert" className="space-y-2 rounded-3xl bg-surface-dim p-5">
-            <p className="text-lg font-bold">Protocolo não encontrado</p>
-            <p className="text-muted">{error ?? 'Confira se o código está correto. Relatos recém-enviados podem levar alguns segundos para aparecer.'}</p>
-          </div>
+          <Card role="alert" className="space-y-3 p-5">
+            <p className="flex items-center gap-3 type-title-large-emphasized">
+              <Icon name="search" />
+              Protocolo não encontrado
+            </p>
+            <p className="type-body-large text-on-surface-variant">
+              {error ?? 'Confira se o código está correto. Relatos recém-enviados podem levar alguns segundos para aparecer.'}
+            </p>
+            <Link to="/" className={buttonClasses({ variant: 'tonal', size: 's' })}>
+              Voltar ao mapa
+            </Link>
+          </Card>
         )}
 
         {report && (
@@ -107,40 +133,44 @@ export default function Tracking() {
               <img
                 src={report.photoNearUrl ?? report.photoFarUrl ?? ''}
                 alt={`Foto do problema: ${getCategory(report.category).label}`}
-                className="aspect-video w-full rounded-3xl object-cover"
+                className="aspect-video w-full rounded-corner-xl object-cover"
               />
             )}
 
-            <dl className="grid grid-cols-2 gap-3 rounded-3xl bg-surface-dim p-4">
-              <div>
-                <dt className="text-sm text-muted">Local</dt>
-                <dd className="font-medium">
-                  {report.neighborhood ? `${report.neighborhood}, ` : ''}
-                  {getMunicipality(report.municipalityId)?.name ?? report.municipalityId}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-sm text-muted">Aberto em</dt>
-                <dd className="font-medium">{formatDate(report.createdAt)}</dd>
-              </div>
-              <div className="col-span-2">
-                <dt className="text-sm text-muted">Apoios "Também vi isso"</dt>
-                <dd className="font-medium">
-                  👀 {report.confirmations} {report.lastConfirmationAt ? `· último em ${formatDate(report.lastConfirmationAt)}` : ''}
-                </dd>
-              </div>
-            </dl>
+            <Card>
+              <dl className="grid grid-cols-2 gap-4 p-4">
+                <div>
+                  <dt className="type-title-medium text-on-surface-variant">Local</dt>
+                  <dd className="type-body-large">
+                    {report.neighborhood ? `${report.neighborhood}, ` : ''}
+                    {getMunicipality(report.municipalityId)?.name ?? report.municipalityId}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="type-title-medium text-on-surface-variant">Aberto em</dt>
+                  <dd className="type-body-large">{formatDate(report.createdAt)}</dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="type-title-medium text-on-surface-variant">Apoios “Também vi isso”</dt>
+                  <dd className="flex items-center gap-2 type-body-large">
+                    <Icon name="visibility" size={20} className="text-primary" />
+                    {report.confirmations}
+                    {report.lastConfirmationAt ? ` · último em ${formatDate(report.lastConfirmationAt)}` : ''}
+                  </dd>
+                </div>
+              </dl>
+            </Card>
 
             {report.description && (
               <section>
-                <h2 className="mb-1 font-bold">Descrição</h2>
+                <h2 className="mb-1 type-title-medium-emphasized">Descrição</h2>
                 {/* Texto do usuario renderizado como texto puro (escape padrao do React) */}
-                <p className="whitespace-pre-line">{report.description}</p>
+                <p className="type-body-large whitespace-pre-line">{report.description}</p>
               </section>
             )}
 
             <section>
-              <h2 className="mb-3 text-lg font-bold">Andamento</h2>
+              <h2 className="mb-4 type-title-large-emphasized">Andamento</h2>
               <Timeline report={report} />
             </section>
 
@@ -151,16 +181,25 @@ export default function Tracking() {
             )}
 
             {context && report.neighborhood && (
-              <section className="rounded-3xl border border-outline/30 p-4" aria-labelledby="contexto-bairro">
-                <h2 id="contexto-bairro" className="mb-2 font-bold">No bairro {report.neighborhood}</h2>
-                <ul className="space-y-1 text-muted">
-                  <li>📌 {context.open} outro(s) relato(s) aberto(s)</li>
-                  <li>
-                    {getCategory(report.category).icon} {context.sameCategory} do mesmo tipo
+              <Card variant="outlined" className="p-4" aria-labelledby="contexto-bairro" role="region">
+                <h2 id="contexto-bairro" className="mb-3 type-title-medium-emphasized">
+                  No bairro {report.neighborhood}
+                </h2>
+                <ul className="space-y-2 type-body-large text-on-surface-variant">
+                  <li className="flex items-center gap-3">
+                    <Icon name="location_on" />
+                    {context.open === 1 ? '1 outro relato aberto' : `${context.open} outros relatos abertos`}
                   </li>
-                  <li>✅ {context.resolved} já resolvido(s)</li>
+                  <li className="flex items-center gap-3">
+                    <Icon name={getCategory(report.category).icon} />
+                    {context.sameCategory} do mesmo tipo
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <Icon name="task_alt" />
+                    {context.resolved === 1 ? '1 já resolvido' : `${context.resolved} já resolvidos`}
+                  </li>
                 </ul>
-              </section>
+              </Card>
             )}
           </>
         )}

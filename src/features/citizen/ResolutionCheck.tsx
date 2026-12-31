@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Button } from '../../components/m3/Button';
+import { Card } from '../../components/m3/Card';
 import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
 import { isContested } from '../../lib/score';
@@ -27,50 +29,72 @@ export function ResolutionCheck({ report, onDone }: { report: Report; onDone: ()
   }
 
   return (
-    <section className="space-y-3 rounded-3xl border border-outline/30 p-4" aria-labelledby="antes-depois">
-      <h2 id="antes-depois" className="text-lg font-bold">Antes e depois</h2>
+    <Card variant="outlined" className="space-y-4 p-4" aria-labelledby="antes-depois" role="region">
+      <h2 id="antes-depois" className="type-title-large-emphasized">
+        Antes e depois
+      </h2>
       <div className="grid grid-cols-2 gap-2">
-        <figure>
-          {before ? (
-            <img src={before} alt="Foto antes do conserto" className="aspect-square w-full rounded-2xl object-cover" loading="lazy" />
-          ) : (
-            <div className="grid aspect-square place-items-center rounded-2xl bg-surface-dim text-center text-sm text-muted">Sem foto</div>
-          )}
-          <figcaption className="mt-1 text-center text-sm font-medium">Antes</figcaption>
-        </figure>
-        <figure>
-          {report.resolvedPhotoUrl ? (
-            <img src={report.resolvedPhotoUrl} alt="Foto depois do conserto" className="aspect-square w-full rounded-2xl object-cover" loading="lazy" />
-          ) : (
-            <div className="grid aspect-square place-items-center rounded-2xl bg-surface-dim text-center text-sm text-muted">Sem foto</div>
-          )}
-          <figcaption className="mt-1 text-center text-sm font-medium">Depois</figcaption>
-        </figure>
+        {[
+          { src: before, alt: 'Foto antes do conserto', caption: 'Antes' },
+          {
+            src: report.resolvedPhotoUrl,
+            alt: 'Foto depois do conserto',
+            caption: 'Depois',
+          },
+        ].map((f) => (
+          <figure key={f.caption}>
+            {f.src ? (
+              <img src={f.src} alt={f.alt} className="aspect-square w-full rounded-corner-lg object-cover" loading="lazy" />
+            ) : (
+              <div className="grid aspect-square place-items-center rounded-corner-lg bg-surface-container-high type-body-large text-on-surface-variant">
+                Sem foto
+              </div>
+            )}
+            <figcaption className="mt-1 text-center type-title-medium">{f.caption}</figcaption>
+          </figure>
+        ))}
       </div>
 
-      <p className="text-muted">
-        👍 {report.validationsOk} disseram que ficou bom · 👎 {report.validationsReopen} disseram que voltou
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 type-body-large text-on-surface-variant">
+        <span className="inline-flex items-center gap-2">
+          <Icon name="thumb_up" size={20} />
+          {report.validationsOk} ficou bom
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <Icon name="thumb_down" size={20} />
+          {report.validationsReopen} voltou
+        </span>
       </p>
       {isContested(report) && (
-        <p className="rounded-2xl bg-[#fff4e0] p-3 text-sm font-medium text-warning">⚠️ Moradores contestaram esta solução. A prefeitura foi avisada.</p>
+        <p className="flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
+          <Icon name="warning" />
+          Moradores contestaram esta solução. A prefeitura foi avisada.
+        </p>
       )}
 
       {voted ? (
-        <p role="status" className="font-medium text-success">✓ Obrigado! Sua resposta foi registrada.</p>
+        <p role="status" className="flex items-center gap-2 type-body-large-emphasized text-primary">
+          <Icon name="check" />
+          Obrigado! Sua resposta foi registrada.
+        </p>
       ) : (
         <>
-          <p className="font-medium">Você passou pelo local? Como ficou?</p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" disabled={busy} onClick={() => void vote(true)}>
-              <span aria-hidden="true">👍</span> Ficou bom
+          <p className="type-title-medium-emphasized">Você passou pelo local? Como ficou?</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button variant="tonal" size="m" icon="thumb_up" disabled={busy} onClick={() => void vote(true)}>
+              Ficou bom
             </Button>
-            <Button variant="danger" disabled={busy} onClick={() => void vote(false)}>
-              <span aria-hidden="true">👎</span> Voltou / Não foi resolvido
+            <Button variant="outlined" size="m" icon="thumb_down" disabled={busy} onClick={() => void vote(false)}>
+              Voltou ou não resolveu
             </Button>
           </div>
         </>
       )}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-    </section>
+      {error && (
+        <p role="alert" className="type-body-large text-error">
+          {error}
+        </p>
+      )}
+    </Card>
   );
 }
