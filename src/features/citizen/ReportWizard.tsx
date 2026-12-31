@@ -146,6 +146,10 @@ export default function ReportWizard() {
         {step === 2 && (
           <>
             <p className="type-body-large text-on-surface-variant">Relatos com foto são resolvidos mais rápido. As fotos são opcionais.</p>
+            <p className="flex gap-3 rounded-corner-lg bg-secondary-container p-4 type-body-large text-on-secondary-container">
+              <Icon name="visibility" />
+              As fotos ficam públicas no mapa. Evite rostos, placas de carro e números de casa.
+            </p>
             <PhotoCard title="Foto de longe" hint="Mostre a rua ou um ponto de referência." icon="map" value={photoFar} onChange={setPhotoFar} />
             <PhotoCard title="Foto de perto" hint="Mostre bem o problema." icon="photo_camera" value={photoNear} onChange={setPhotoNear} />
           </>
