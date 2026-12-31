@@ -7,7 +7,7 @@ import { createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { heatIntensity, isHot } from '../../lib/managerFilters';
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { priorityScore } from '../../lib/score';
-import type { Report } from '../../types';
+import type { Neighborhood, Report } from '../../types';
 
 export type MapMode = 'calor' | 'prioridade';
 
@@ -42,11 +42,14 @@ export function ManagerMap({
   reports,
   mode,
   focus,
+  area,
   onSelect,
 }: {
   reports: Report[];
   mode: MapMode;
   focus: Report | null;
+  /** Bairro escolhido no filtro: o mapa da zoom nele (null = cidade inteira) */
+  area: Neighborhood | null;
   onSelect: (r: Report) => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
@@ -108,6 +111,21 @@ export function ManagerMap({
   useEffect(() => {
     if (focus && mapRef.current) mapRef.current.setView([focus.lat, focus.lng], 17);
   }, [focus]);
+
+  // Ao escolher um bairro, enquadra o bairro; ao limpar, volta para a cidade
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (area?.polygon?.length) {
+      map.flyToBounds(L.latLngBounds(area.polygon.map((p) => [p.lat, p.lng] as L.LatLngTuple)), { padding: [32, 32], maxZoom: 16, animate: !reduce });
+    } else if (area) {
+      map.setView([area.center.lat, area.center.lng], 15, { animate: !reduce });
+    } else {
+      const c = MUNICIPALITIES[0].center;
+      map.setView([c.lat, c.lng], 12, { animate: !reduce });
+    }
+  }, [area]);
 
   return <div ref={el} className="h-full min-h-[50vh] w-full" role="region" aria-label="Mapa analítico de relatos" />;
 }

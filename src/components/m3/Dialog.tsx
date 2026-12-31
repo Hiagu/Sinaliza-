@@ -33,6 +33,10 @@ export function Dialog({
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const bodyId = useId();
+  // onClose costuma ser uma funcao nova a cada render: guardada numa ref, o efeito abaixo
+  // roda so ao abrir/fechar. Antes, cada letra digitada devolvia o foco ao primeiro botao (o X).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +46,7 @@ export function Dialog({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       } else if (e.key === 'Tab' && box) {
         const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)];
         const first = items[0];
@@ -61,7 +65,7 @@ export function Dialog({
       document.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
@@ -73,7 +77,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="relative w-full max-w-[560px] min-w-[280px] animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3"
+        className="relative max-h-[calc(100dvh-3rem)] w-full max-w-[560px] min-w-[280px] overflow-y-auto animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3"
       >
         {icon && (
           <span className="mx-auto mb-4 grid size-16 place-items-center rounded-corner-lg bg-primary-container text-on-primary-container" aria-hidden="true">

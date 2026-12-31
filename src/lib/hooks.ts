@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Report } from '../types';
 import { api } from './api';
 import { subscribeOutbox } from './outbox';
+import { showSnackbar } from './snackbar';
 
 export function useDebounced<T>(value: T, delay = 300): T {
   const [v, setV] = useState(value);
@@ -16,12 +17,14 @@ export function useReports() {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<boolean> => {
     try {
       setReports(await api.listReports());
       setError(null);
+      return true;
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao carregar relatos');
+      return false;
     } finally {
       setLoading(false);
     }
@@ -63,4 +66,22 @@ export function useDeviceFlag(key: string): [boolean, () => void] {
     force((x) => x + 1);
   }, [storageKey]);
   return [flag, mark];
+}
+
+/**
+ * Botao "Atualizar": busca os relatos de novo e avisa o resultado.
+ * O giro dura pelo menos 600 ms, para a pessoa perceber que algo aconteceu.
+ */
+export function useManualRefresh(refresh: () => Promise<boolean>): [boolean, () => void] {
+  const [busy, setBusy] = useState(false);
+  const run = useCallback(() => {
+    if (busy) return;
+    setBusy(true);
+    const minDelay = new Promise((r) => setTimeout(r, 600));
+    void Promise.all([refresh(), minDelay]).then(([ok]) => {
+      setBusy(false);
+      showSnackbar(ok ? 'Informações atualizadas.' : 'Não foi possível atualizar. Confira sua internet.');
+    });
+  }, [busy, refresh]);
+  return [busy, run];
 }

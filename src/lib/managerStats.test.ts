@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeReport } from '../test/fixtures';
-import { averageResolutionDays, countByCategory, neighborhoodStats, searchHistory, startOfWeek, streetStats, weeklySeries } from './managerStats';
+import { averageResolutionDays, countByCategory, neighborhoodStats, searchHistory, startOfWeek, weeklySeries } from './managerStats';
 
 // Quarta-feira, 13/01/2027, meio-dia (horario local)
 const now = new Date(2027, 0, 13, 12);
@@ -57,12 +57,6 @@ describe('bairros e ruas', () => {
     expect(neighborhoodStats(r).map((s) => [s.name, s.open, s.resolved, s.total])).toEqual([
       ['Petecas', 2, 0, 2],
       ['Centro', 1, 1, 2],
-    ]);
-  });
-  it('separa a mesma rua em bairros diferentes e ignora relato sem rua', () => {
-    expect(streetStats(r).map((s) => [s.name, s.neighborhood, s.total])).toEqual([
-      ['Rua A', 'Centro', 2],
-      ['Rua A', 'Petecas', 1],
     ]);
   });
 });

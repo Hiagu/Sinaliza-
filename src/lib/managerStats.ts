@@ -63,17 +63,15 @@ export function averageResolutionDays(reports: Report[]): number | null {
 }
 
 export interface PlaceStats {
-  /** Nome do bairro ou da rua */
+  /** Nome do bairro */
   name: string;
-  /** Para ruas: bairro onde ficam os relatos */
-  neighborhood?: string | null;
   open: number;
   resolved: number;
   total: number;
   avgDays: number | null;
 }
 
-function placeStats(reports: Report[], keyOf: (r: Report) => string | null, extra?: (r: Report) => Partial<PlaceStats>): PlaceStats[] {
+function placeStats(reports: Report[], keyOf: (r: Report) => string | null): PlaceStats[] {
   const groups = new Map<string, Report[]>();
   for (const r of reports) {
     const k = keyOf(r);
@@ -83,7 +81,6 @@ function placeStats(reports: Report[], keyOf: (r: Report) => string | null, extr
   return [...groups]
     .map(([name, list]) => ({
       name,
-      ...extra?.(list[0]),
       open: list.filter((r) => r.status !== 'resolvido').length,
       resolved: list.filter((r) => r.status === 'resolvido').length,
       total: list.length,
@@ -95,15 +92,6 @@ function placeStats(reports: Report[], keyOf: (r: Report) => string | null, extr
 /** Relatos por bairro (pelo nome salvo no relato). */
 export function neighborhoodStats(reports: Report[]): PlaceStats[] {
   return placeStats(reports, (r) => r.neighborhood);
-}
-
-/** Relatos por rua; a mesma rua em bairros diferentes conta separado. */
-export function streetStats(reports: Report[]): PlaceStats[] {
-  return placeStats(
-    reports,
-    (r) => (r.street ? `${r.street}|${r.neighborhood ?? ''}` : null),
-    (r) => ({ name: r.street ?? '', neighborhood: r.neighborhood }),
-  );
 }
 
 /** Historico: mais recentes primeiro; busca por protocolo, rua, bairro ou tipo de problema. */

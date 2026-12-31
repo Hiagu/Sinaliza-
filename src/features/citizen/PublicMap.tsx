@@ -13,7 +13,7 @@ import { ExtendedFab } from '../../components/m3/Fab';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
-import { useDebounced, useDeviceFlag, usePendingCount, useReports } from '../../lib/hooks';
+import { useDebounced, useDeviceFlag, useManualRefresh, usePendingCount, useReports } from '../../lib/hooks';
 import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { placeLabel } from '../../lib/place';
@@ -35,6 +35,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
 export default function PublicMap() {
   const navigate = useNavigate();
   const { reports, loading, error, refresh } = useReports();
+  const [refreshing, runRefresh] = useManualRefresh(refresh);
   const pending = usePendingCount();
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('abertos');
@@ -207,6 +208,17 @@ export default function PublicMap() {
         <div ref={mapEl} className="absolute inset-0" aria-label="Mapa de relatos" role="region" />
 
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[400] flex flex-col items-start gap-2">
+          <button
+            type="button"
+            onClick={runRefresh}
+            disabled={refreshing}
+            aria-label={refreshing ? 'Atualizando relatos' : 'Atualizar relatos'}
+            title="Atualizar relatos"
+            className="state-layer pointer-events-auto inline-flex h-12 items-center gap-2 rounded-corner-lg bg-surface-container-high pr-4 pl-3 type-title-medium text-on-surface shadow-elevation-2"
+          >
+            <Icon name="refresh" size={22} className={refreshing ? 'snz-spin' : ''} />
+            {refreshing ? 'Atualizando…' : 'Atualizar'}
+          </button>
           {loading && (
             <div className="pointer-events-auto rounded-full bg-surface-container-high pr-4 shadow-elevation-2">
               <LoadingIndicator inline label="Carregando relatos…" />

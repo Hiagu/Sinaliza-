@@ -1,31 +1,29 @@
 import { useState } from 'react';
 import { Button } from '../../components/m3/Button';
 import { Dialog } from '../../components/m3/Dialog';
-import type { IconName } from '../../lib/icons';
+import { IconButton } from '../../components/m3/IconButton';
+import { GUIDE, type GuideStep } from './guide';
+import { StatusList } from './StatusList';
 
-const STEPS: { icon: IconName; title: string; text: string }[] = [
-  {
-    icon: 'add',
-    title: 'Avise um problema',
-    text: 'Toque em “Reportar problema”, tire uma foto e marque o local. Não precisa se identificar.',
-  },
-  {
-    icon: 'visibility',
-    title: 'Já está no mapa?',
-    text: 'Toque no problema e aperte “Também vi isso”. Quanto mais gente apoia, mais rápido a prefeitura vê.',
-  },
-  {
-    icon: 'search',
-    title: 'Acompanhe o conserto',
-    text: 'Guarde o protocolo que aparece no fim. Com ele, você vê quando a prefeitura resolver.',
-  },
-];
+const WELCOME: GuideStep = {
+  icon: 'waving_hand',
+  title: 'Bem-vindo ao Sinaliza',
+  text: [
+    'Aqui você avisa a Prefeitura de Piripiri sobre problemas na rua: buraco, poste apagado, lixo, calçada quebrada ou foco de dengue.',
+    'É de graça e você não precisa dizer seu nome. Vamos mostrar como funciona em poucos passos.',
+  ],
+};
 
-/** Tutorial da primeira visita: 3 passos curtos sobre o fundo desfocado, com opcao de pular. */
+/**
+ * Tutorial da primeira visita: boas-vindas e o "Como usar" completo, um passo por vez,
+ * sobre o fundo desfocado. Da para pular a qualquer momento.
+ */
 export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const steps = [WELCOME, ...GUIDE];
   const [i, setI] = useState(0);
-  const step = STEPS[i];
-  const last = i === STEPS.length - 1;
+  const step = steps[i];
+  const first = i === 0;
+  const last = i === steps.length - 1;
 
   return (
     <Dialog
@@ -38,35 +36,36 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
       actions={
         <>
           {!last && (
-            <Button variant="text" onClick={onClose}>
+            <Button variant="text" onClick={onClose} className="mr-auto">
               Pular
             </Button>
           )}
-          {i > 0 && (
-            <Button variant="outlined" onClick={() => setI(i - 1)}>
-              Voltar
-            </Button>
-          )}
-          <Button icon={last ? 'check' : undefined} onClick={() => (last ? onClose() : setI(i + 1))}>
-            {last ? 'Começar' : 'Próximo'}
+          {!first && <IconButton icon="arrow_back" label="Voltar" variant="outlined" onClick={() => setI(i - 1)} />}
+          <Button icon={last ? 'check' : undefined} trailingIcon={last ? undefined : 'chevron_right'} onClick={() => (last ? onClose() : setI(i + 1))}>
+            {first ? 'Ver como usar' : last ? 'Começar' : 'Próximo'}
           </Button>
         </>
       }
     >
-      <div className="flex flex-col items-center gap-4 text-center">
-        <p>{step.text}</p>
-        <p className="sr-only" aria-live="polite">
-          Passo {i + 1} de {STEPS.length}
-        </p>
-        <div className="flex gap-2" aria-hidden="true">
-          {STEPS.map((s, n) => (
+      <div className="space-y-4 text-center">
+        {!first && (
+          <p className="type-label-large text-on-surface-variant" aria-live="polite">
+            Passo {i} de {steps.length - 1}
+          </p>
+        )}
+        {step.text.map((t) => (
+          <p key={t}>{t}</p>
+        ))}
+        {step.statuses && <StatusList />}
+        <div className="flex justify-center gap-1.5" aria-hidden="true">
+          {steps.map((s, n) => (
             <span
               key={s.title}
               className={`h-2 rounded-full transition-[width,background-color] duration-300 ease-spatial ${n === i ? 'w-6 bg-primary' : 'w-2 bg-outline-variant'}`}
             />
           ))}
         </div>
-        {last && <p className="type-body-medium">Para rever, toque no ícone de ajuda no topo da tela.</p>}
+        {last && <p className="type-body-medium">Para rever este guia, toque no ícone de ajuda (?) no topo da tela.</p>}
       </div>
     </Dialog>
   );

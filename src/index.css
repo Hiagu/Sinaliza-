@@ -52,6 +52,10 @@ body {
   box-shadow: var(--shadow-elevation-2);
 }
 
+.snz-spin { animation: snz-spin 0.9s linear infinite; }
+@keyframes snz-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .snz-spin { animation: none; opacity: 0.6; } }
+
 .snz-hot { animation: snz-pulse 1.6s var(--ease-effects) infinite; }
 @keyframes snz-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-error) 60%, transparent); }

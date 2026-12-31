@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
-import { Button } from '../../components/m3/Button';
+import { Button, buttonClasses } from '../../components/m3/Button';
 import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
 import { Card } from '../../components/m3/Card';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { Tabs } from '../../components/m3/Tabs';
 import type { IconName } from '../../lib/icons';
 import { api, type ManagerSession } from '../../lib/api';
-import { useDebounced, useReports } from '../../lib/hooks';
+import { useDebounced, useManualRefresh, useReports } from '../../lib/hooks';
 import { applyManagerFilter, criticalAreas, DEFAULT_FILTER, type ManagerFilter } from '../../lib/managerFilters';
 import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
 import { isContested, sortByPriority } from '../../lib/score';
@@ -25,6 +25,7 @@ type Tab = 'mapa' | 'graficos' | 'lugares' | 'historico';
 /** Painel analitico do gestor: mapa e fila, graficos, bairros e ruas, historico (RF11–RF13). */
 export function ManagerDashboard({ session }: { session: ManagerSession }) {
   const { reports, loading, error, refresh } = useReports();
+  const [refreshing, runRefresh] = useManualRefresh(refresh);
   const [filter, setFilter] = useState<ManagerFilter>(DEFAULT_FILTER);
   const [mode, setMode] = useState<MapMode>('calor');
   const [tab, setTab] = useState<Tab>('mapa');
@@ -36,6 +37,9 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
   const filtered = useMemo(() => sortByPriority(applyManagerFilter(reports, debFilter)), [reports, debFilter]);
   const areas = useMemo(() => criticalAreas(filtered), [filtered]);
   // Graficos, bairros e historico consideram todas as situacoes (o filtro de situacao fica so no mapa)
+  // Objeto vem dos dados fixos do municipio, entao a referencia e estavel entre renders
+  const area =
+    filter.neighborhood === 'todos' ? null : (getMunicipality(filter.municipalityId)?.neighborhoods.find((n) => n.name === filter.neighborhood) ?? null);
   const allStatuses = useMemo(() => applyManagerFilter(reports, { ...debFilter, status: 'todos' }), [reports, debFilter]);
   const stats = useMemo(
     () => ({
@@ -77,6 +81,10 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden type-body-large text-on-surface-variant sm:inline">{session.email}</span>
+          <button type="button" onClick={runRefresh} disabled={refreshing} className={buttonClasses({ variant: 'tonal' })}>
+            <Icon name="refresh" size={20} className={refreshing ? 'snz-spin' : ''} />
+            <span>{refreshing ? 'Atualizando…' : 'Atualizar'}</span>
+          </button>
           <Button variant="text" icon="logout" onClick={() => void api.signOut()}>
             Sair
           </Button>
@@ -114,7 +122,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
           items={[
             { value: 'mapa', label: 'Mapa e fila', shortLabel: 'Mapa', icon: 'map' },
             { value: 'graficos', label: 'Gráficos', icon: 'bar_chart' },
-            { value: 'lugares', label: 'Bairros e ruas', shortLabel: 'Bairros', icon: 'location_city' },
+            { value: 'lugares', label: 'Bairros', icon: 'location_city' },
             { value: 'historico', label: 'Histórico', icon: 'history' },
           ]}
         >
@@ -137,7 +145,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
             />
           </div>
           <div className="relative flex-1">
-            <ManagerMap reports={filtered} mode={mode} focus={selected} onSelect={setSelected} />
+            <ManagerMap reports={filtered} mode={mode} focus={selected} area={area} onSelect={setSelected} />
             {loading && (
               <div className="absolute top-3 left-3 z-[400] rounded-full bg-surface-container-high pr-4 shadow-elevation-2">
                 <LoadingIndicator inline label="Carregando…" />
