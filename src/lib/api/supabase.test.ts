@@ -33,7 +33,7 @@ const { createSupabaseApi } = await import('./supabase');
 
 const draft = (photo: Blob | null): ReportDraft => ({
   protocol: 'SNZ-AB23-CD45', category: 'buraco', lat: -4.2769, lng: -41.7782, municipalityId: 'piripiri',
-  neighborhood: 'Centro', description: '', photoFar: photo, photoNear: null, createdAt: new Date().toISOString(),
+  neighborhood: 'Centro', street: null, description: '', photoFar: photo, photoNear: null, createdAt: new Date().toISOString(),
 });
 
 describe('cliente supabase', () => {

@@ -3,7 +3,8 @@ import { CATEGORIES } from '../categories';
 import { findNearbyDuplicates, pointInPolygon } from '../geo';
 import { idb } from '../idb';
 import { blobToDataUrl } from '../image';
-import { MUNICIPALITIES } from '../municipalities';
+import { MUNICIPALITIES, STREETS } from '../municipalities';
+import { nearestStreet } from '../place';
 import { generateProtocol } from '../protocol';
 import type { Api, ManagerSession } from './types';
 
@@ -54,6 +55,7 @@ function seedReports(): Report[] {
         lng: pt.lng,
         municipalityId: m.id,
         neighborhood: n.name,
+        street: nearestStreet(pt, STREETS, 400)?.name ?? null,
         description: '',
         photoFarUrl: null,
         photoNearUrl: null,
@@ -72,7 +74,7 @@ function seedReports(): Report[] {
   return out;
 }
 
-const SEED_VERSION = 'piripiri-1';
+const SEED_VERSION = 'piripiri-2';
 
 async function ensureSeeded() {
   if ((await idb.get<string | boolean>('meta', 'seeded')) === SEED_VERSION) return;
@@ -120,6 +122,7 @@ export const demoApi: Api = {
       lng: d.lng,
       municipalityId: d.municipalityId,
       neighborhood: d.neighborhood,
+      street: d.street,
       description: d.description,
       photoFarUrl: d.photoFar ? await blobToDataUrl(d.photoFar) : null,
       photoNearUrl: d.photoNear ? await blobToDataUrl(d.photoNear) : null,

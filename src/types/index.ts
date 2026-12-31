@@ -64,6 +64,8 @@ export interface Report {
   lng: number;
   municipalityId: string;
   neighborhood: string | null;
+  /** Nome da rua (escolhido na busca ou a mais proxima do pino) */
+  street: string | null;
   description: string;
   photoFarUrl: string | null;
   photoNearUrl: string | null;
@@ -87,6 +89,8 @@ export interface ReportDraft {
   lng: number;
   municipalityId: string;
   neighborhood: string | null;
+  /** Nome da rua (escolhido na busca ou a mais proxima do pino) */
+  street: string | null;
   description: string;
   photoFar: Blob | null;
   photoNear: Blob | null;
