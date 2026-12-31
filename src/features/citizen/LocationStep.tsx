@@ -30,6 +30,7 @@ export function LocationStep({
   onChange: (v: LocationValue | null) => void;
 }) {
   const mapEl = useRef<HTMLDivElement>(null);
+  const searchEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
   const [gps, setGps] = useState<GpsState>('idle');
@@ -113,23 +114,21 @@ export function LocationStep({
 
   return (
     <div className="space-y-4">
-      <div className="relative h-[clamp(220px,38dvh,360px)] overflow-hidden rounded-corner-xl">
-        <div ref={mapEl} className="absolute inset-0" role="region" aria-label="Mapa para marcar o local" />
-      </div>
-      <p className="type-body-large text-on-surface-variant">Toque no mapa ou arraste o pino até o local exato.</p>
-
-      <div>
+      {/* Busca antes do mapa: no celular o teclado ocupa metade da tela, e as ruas sugeridas
+          precisam aparecer logo abaixo do campo, nunca atras do botao fixo do rodape */}
+      <div ref={searchEl} className="scroll-mt-32">
         <TextField
+          onFocus={() => searchEl.current?.scrollIntoView({ block: 'start', behavior: 'auto' })}
           label="Pesquise a rua"
           leadingIcon="search"
           value={streetQuery}
           onChange={(e) => setStreetQuery(e.target.value)}
-          placeholder="Ex.: Avenida Pádua Mendes"
+          placeholder="Ex.: Pádua Mendes"
           autoComplete="off"
           supportingText={streetQuery.trim().length >= 2 && !suggestions.length ? 'Nenhuma rua encontrada. Toque no mapa para marcar o local.' : undefined}
         />
         {suggestions.length > 0 && (
-          <ul aria-label="Ruas encontradas" className="mt-2 overflow-hidden rounded-corner-lg bg-surface-container">
+          <ul aria-label="Ruas encontradas" className="mt-2 max-h-[min(18rem,40dvh)] overflow-y-auto overscroll-contain rounded-corner-lg bg-surface-container">
             {suggestions.map((s) => (
               <li key={s.name}>
                 <button
@@ -149,12 +148,17 @@ export function LocationStep({
         )}
       </div>
 
+      <div className="relative h-[clamp(220px,38dvh,360px)] overflow-hidden rounded-corner-xl">
+        <div ref={mapEl} className="absolute inset-0" role="region" aria-label="Mapa para marcar o local" />
+      </div>
+      <p className="type-body-large text-on-surface-variant">Toque no mapa ou arraste o pino até o local exato.</p>
+
       <div aria-live="polite" className="space-y-2">
         {gps === 'locating' && <LoadingIndicator inline label="Buscando sua localização…" />}
         {gps === 'denied' && (
           <p className="flex gap-3 rounded-corner-lg bg-surface-container-high p-4 type-body-large">
             <Icon name="info" className="text-on-surface-variant" />
-            Não conseguimos usar o GPS. Pesquise a rua acima ou toque no mapa.
+            Não conseguimos usar o GPS. Pesquise a rua no campo acima ou toque no mapa.
           </p>
         )}
         {outside && (

@@ -267,7 +267,9 @@ export default function PublicMap() {
         }}
         title="Escolha o bairro"
       >
-        <TextField label="Pesquisar bairro" leadingIcon="search" value={bairroQuery} onChange={(e) => setBairroQuery(e.target.value)} autoComplete="off" />
+        <div className="sticky -top-px z-10 -mx-4 bg-surface-container-low px-4 pt-px pb-2">
+          <TextField label="Pesquisar bairro" leadingIcon="search" value={bairroQuery} onChange={(e) => setBairroQuery(e.target.value)} autoComplete="off" />
+        </div>
         <ul className="-mx-2 mt-2" aria-label="Bairros">
           {[
             { name: null as string | null, label: 'Todos os bairros', detail: undefined as string | undefined },
