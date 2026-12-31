@@ -14,20 +14,22 @@ export type MapMode = 'calor' | 'prioridade';
 /** RNF01: limite de pontos renderizados por viewport no mapa de calor. */
 const MAX_HEAT_POINTS = 2000;
 
-function tierColor(score: number): string {
-  if (score >= 150) return '#b3261e';
-  if (score >= 60) return '#8a5300';
-  return '#0b57d0';
+/** Faixas de prioridade com tokens do tema (alta = error, media = ambar, baixa = primary). */
+function tier(score: number): { bg: string; fg: string } {
+  if (score >= 150) return { bg: 'var(--md-sys-color-error)', fg: 'var(--md-sys-color-on-error)' };
+  if (score >= 60) return { bg: 'var(--md-cat-iluminacao)', fg: 'var(--md-cat-iluminacao-on)' };
+  return { bg: 'var(--md-sys-color-primary)', fg: 'var(--md-sys-color-on-primary)' };
 }
 
 /** Pino com icone da categoria + numero do score (nunca so cor). */
 function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
   const c = getCategory(r.category);
+  const t = tier(score);
   return L.divIcon({
     className: '',
-    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${tierColor(score)};--pin-on:#fff">${iconSvg(c.icon, 22)}</div><div style="position:absolute;top:-10px;left:26px;background:#fff;color:#1f1f1f;border-radius:9999px;padding:0 6px;font:700 12px/18px system-ui;box-shadow:0 1px 3px rgb(0 0 0/.3)">${score}</div>`,
-    iconSize: [40, 40],
-    iconAnchor: [20, 40],
+    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${t.bg};--pin-on:${t.fg}">${iconSvg(c.icon, 22)}</div><div class="snz-score">${score}</div>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 44],
   });
 }
 
