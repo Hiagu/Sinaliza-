@@ -22,6 +22,7 @@ import { LocationStep, type LocationValue } from './LocationStep';
 import { PhotoCard } from './PhotoCard';
 import { SupportButton } from './SupportButton';
 import { VoiceButton } from './VoiceButton';
+import { friendlyError } from '../../lib/errors';
 
 const TOTAL = 4;
 const TITLES = ['Qual é o problema?', 'Tire ou escolha fotos', 'Onde fica?', 'Quer contar mais?'];
@@ -131,7 +132,7 @@ export default function ReportWizard() {
       resultStep.current = step;
       setResult({ protocol, queued: res.status === 'queued' });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível enviar. Tente de novo.');
+      setError(friendlyError(e, 'Não foi possível enviar. Tente de novo.'));
     } finally {
       setSubmitting(false);
     }

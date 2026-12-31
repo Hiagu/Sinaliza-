@@ -6,6 +6,7 @@ import { TextArea } from '../../components/m3/TextField';
 import { api } from '../../lib/api';
 import type { Report } from '../../types';
 import { PhotoCard } from '../citizen/PhotoCard';
+import { friendlyError } from '../../lib/errors';
 
 /** RF13: marcar como Resolvido exige foto do local corrigido. */
 export function ResolveDialog({ report, onClose, onDone }: { report: Report | null; onClose: () => void; onDone: () => void }) {
@@ -31,7 +32,7 @@ export function ResolveDialog({ report, onClose, onDone }: { report: Report | nu
       setNote('');
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível resolver');
+      setError(friendlyError(e, 'Não foi possível marcar como resolvido. Tente de novo.'));
     } finally {
       setBusy(false);
     }

@@ -16,6 +16,7 @@ import { placeLabel } from '../../lib/place';
 import type { Report, ReportDraft } from '../../types';
 import { ResolutionCheck } from './ResolutionCheck';
 import { SupportButton } from './SupportButton';
+import { friendlyError } from '../../lib/errors';
 
 interface NeighborhoodContext {
   open: number;
@@ -58,7 +59,7 @@ export default function Tracking() {
       setError(null);
     } catch (e) {
       setPending((await outbox.get(protocol)) ?? null);
-      setError(e instanceof Error ? e.message : 'Não conseguimos buscar o relato. Tente de novo.');
+      setError(friendlyError(e, 'Não conseguimos buscar o relato. Tente de novo.'));
     } finally {
       setLoading(false);
     }

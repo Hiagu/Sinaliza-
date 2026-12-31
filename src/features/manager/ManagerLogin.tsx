@@ -4,6 +4,7 @@ import { Icon } from '../../components/Icon';
 import { Button, buttonClasses } from '../../components/m3/Button';
 import { TextField } from '../../components/m3/TextField';
 import { api } from '../../lib/api';
+import { friendlyError } from '../../lib/errors';
 
 /** Login do gestor. A autorizacao real e feita pela RLS (tabela `managers`). */
 export function ManagerLogin() {
@@ -20,7 +21,7 @@ export function ManagerLogin() {
     try {
       await api.signIn(email.trim(), password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível entrar');
+      setError(friendlyError(err, 'Não foi possível entrar. Tente de novo.'));
     } finally {
       setBusy(false);
     }

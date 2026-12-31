@@ -7,6 +7,7 @@ import { MUNICIPALITIES, STREETS } from '../municipalities';
 import { nearestStreet } from '../place';
 import { generateProtocol } from '../protocol';
 import type { Api, ManagerSession } from './types';
+import { AppError } from '../errors';
 
 /**
  * Modo demonstracao: tudo fica no IndexedDB do proprio aparelho.
@@ -93,7 +94,7 @@ async function all(): Promise<Report[]> {
 
 async function mutate(id: string, fn: (r: Report) => void) {
   const r = await idb.get<Report>('demo-reports', id);
-  if (!r) throw new Error('Relato não encontrado');
+  if (!r) throw new AppError('Relato não encontrado');
   fn(r);
   r.updatedAt = nowIso();
   await idb.put('demo-reports', r);
@@ -148,7 +149,7 @@ export const demoApi: Api = {
     }),
   validateResolution: (id, ok) =>
     mutate(id, (r) => {
-      if (r.status !== 'resolvido') throw new Error('Relato ainda não foi resolvido');
+      if (r.status !== 'resolvido') throw new AppError('Relato ainda não foi resolvido');
       if (ok) r.validationsOk += 1;
       else r.validationsReopen += 1;
     }),
@@ -170,8 +171,8 @@ export const demoApi: Api = {
     listeners.forEach((l) => l(null));
   },
   async updateStatus(id, status, resolvedPhoto, note) {
-    if (!currentSession()) throw new Error('Apenas gestores autenticados podem alterar o status');
-    if (status === 'resolvido' && !resolvedPhoto) throw new Error('Foto do local corrigido é obrigatória');
+    if (!currentSession()) throw new AppError('Apenas gestores autenticados podem alterar o status');
+    if (status === 'resolvido' && !resolvedPhoto) throw new AppError('Foto do local corrigido é obrigatória');
     const photo = resolvedPhoto ? await blobToDataUrl(resolvedPhoto) : null;
     await mutate(id, (r) => {
       r.status = status;
