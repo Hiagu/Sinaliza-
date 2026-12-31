@@ -60,6 +60,7 @@ Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no In
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Checagem de tipos + build de produção com service worker |
 | `npm run preview` | Serve o build localmente |
+| `npm run test:e2e` | Testa o app inteiro em telas de celular (ver [Testes automatizados](#testes-automatizados)) |
 | `npm test` | Testes unitários |
 | `npm run icons` | Regenera os ícones da PWA |
 
@@ -80,9 +81,59 @@ Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no In
 
 Os municípios usam polígonos simplificados. Para produção, substitua pelos limites oficiais do IBGE em `src/lib/municipalities.ts` e na tabela `municipalities`.
 
+## Testar no celular (publicação rápida)
+
+O link precisa ser **HTTPS**: sem isso o celular bloqueia o GPS e a instalação do app. Por isso abrir pelo IP do computador (`http://192.168...`) não serve para testar tudo.
+
+Sem as variáveis do Supabase o app sobe em **modo demonstração**: os dados ficam em cada celular e o painel do gestor abre sem senha. Serve para testar, não para uso real.
+
+### Opção 1: Netlify Drop (uns 2 minutos, sem configurar nada)
+
+1. Gere o build: `npm run build`
+2. Abra <https://app.netlify.com/drop> e arraste a pasta `dist` para a página.
+3. Abra no celular o link `https://...netlify.app` que aparecer. Crie uma conta grátis para o link não expirar.
+
+Para atualizar, gere o build de novo e arraste a pasta na aba *Deploys* do mesmo site.
+
+### Opção 2: Cloudflare Pages ligado ao GitHub (link fixo, atualiza sozinho)
+
+1. Em <https://dash.cloudflare.com>, vá em *Workers & Pages* → *Create* → *Pages* → *Connect to Git* e escolha este repositório.
+2. Comando de build `npm run build`, pasta de saída `dist`, variável `NODE_VERSION` = `24`.
+3. Cada merge na `main` publica uma versão nova.
+
+### Opção 3: túnel temporário a partir do computador
+
+Em dois terminais:
+
+```bash
+npm run build && npm run preview
+npx cloudflared tunnel --url http://localhost:4173
+```
+
+O segundo comando mostra um link `https://...trycloudflare.com`, que só funciona enquanto os dois estiverem rodando. O `vite.config.ts` já libera esse domínio no `preview`.
+
+### Instalar como app
+
+- **Android (Chrome):** menu ⋮ → *Instalar app*.
+- **iPhone (Safari):** botão Compartilhar → *Adicionar à Tela de Início*.
+
 ## Deploy
 
-Netlify ou Cloudflare Pages: comando `npm run build`, pasta `dist`, e as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no painel. O arquivo `public/_redirects` já trata as rotas da SPA.
+Para produção, use a Netlify ou o Cloudflare Pages como acima e cadastre no painel `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (só a chave pública `anon`, **nunca** a `service_role`). Os arquivos `public/_redirects` (rotas) e `public/_headers` (segurança) já vão junto no build.
+
+## Testes automatizados
+
+```bash
+npm test                               # regras de negócio (Vitest)
+npx playwright install chromium        # uma vez só, baixa o navegador de teste
+npm run test:e2e                       # o app inteiro em telas de celular
+npm run test:e2e:ver                   # o mesmo, assistindo passo a passo
+```
+
+Os testes de ponta a ponta (pasta `e2e/`) fazem o build e usam o modo demonstração:
+
+- **Funcionalidades** (em Android e numa tela de 320px): tutorial, mapa e filtros, escolha de bairro, apoio a um relato, busca de protocolo, o relato completo com foto, GPS e sem internet, e o painel do gestor (andamento, resolução com foto e abas).
+- **Layout** (`telas.spec.ts`): abre cada tela em 320, 360 e 390px, celular deitado, tablet e computador, e acusa rolagem lateral, texto cortado, botão pequeno para o dedo, coberto ou fora da vista. Os prints ficam em `test-results/telas/`.
 
 ## Estrutura
 
