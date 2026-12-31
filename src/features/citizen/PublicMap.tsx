@@ -113,8 +113,9 @@ export default function PublicMap() {
     navigate(`/protocolo/${p}`);
   }
 
+  // Tela cheia em telas normais; em telas baixas a pagina rola e o mapa mantem um tamanho util
   return (
-    <div className="flex h-dvh flex-col bg-surface">
+    <div className="flex h-dvh flex-col bg-surface [@media(max-height:600px)]:h-auto">
       <header className="z-[500] space-y-3 bg-surface px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3">
         <div className="flex h-14 items-center gap-3">
           <img src="/favicon.svg" alt="" className="size-9" />
@@ -171,7 +172,7 @@ export default function PublicMap() {
         </div>
       </header>
 
-      <main className="relative flex-1 overflow-hidden rounded-t-corner-xl">
+      <main className="relative min-h-72 flex-1 overflow-hidden rounded-t-corner-xl">
         <div ref={mapEl} className="absolute inset-0" aria-label="Mapa de relatos" role="region" />
 
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[400] flex flex-col items-start gap-2">
