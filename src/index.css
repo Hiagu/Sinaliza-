@@ -61,11 +61,8 @@ body {
 @keyframes snz-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .snz-spin { animation: none; opacity: 0.6; } }
 
-.snz-hot { animation: snz-pulse 1.6s var(--ease-effects) infinite; }
-@keyframes snz-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-error) 60%, transparent); }
-  100% { box-shadow: 0 0 0 16px transparent; }
-}
+/* Urgente: anel fixo (movimento continuo distrai e cansa; WCAG 2.2.2) */
+.snz-hot { box-shadow: 0 0 0 3px var(--md-sys-color-surface), 0 0 0 6px var(--md-sys-color-error); }
 
 .leaflet-container {
   font: inherit;

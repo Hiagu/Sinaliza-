@@ -32,11 +32,13 @@ export function ConnectedButtonGroup<T extends string>({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(o.value)}
-            className={`state-layer relative inline-flex h-10 flex-1 items-center justify-center gap-2 px-4 type-title-medium transition-[border-radius,background-color] duration-350 ease-spatial-fast after:absolute after:inset-x-0 after:top-1/2 after:h-12 after:-translate-y-1/2 ${shape} ${
+            className={`state-layer relative inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-2 px-3 type-title-medium transition-[border-radius,background-color] duration-350 ease-spatial-fast after:absolute after:inset-x-0 after:top-1/2 after:h-12 after:-translate-y-1/2 ${shape} ${
               selected ? 'bg-secondary text-on-secondary' : 'bg-secondary-container text-on-secondary-container'
             }`}
           >
-            {selected ? <Icon name="check" size={20} /> : o.icon && <Icon name={o.icon} size={20} />}
+            {/* Selecao = cor + formato (pilula inteira). Nenhum icone entra ou sai ao trocar,
+                entao o texto nao pula e os tres botoes cabem ate em tela de 320px */}
+            {o.icon && <Icon name={o.icon} size={20} />}
             {o.label}
           </button>
         );
