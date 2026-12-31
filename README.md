@@ -97,3 +97,29 @@ supabase/
   migrations/    # Schema, RLS e Storage
 scripts/         # Gerador de ícones (TypeScript, roda direto no Node)
 ```
+
+## Privacidade (LGPD) e segurança
+
+- **Sem cadastro do cidadão**: não coletamos nome, CPF, e-mail ou telefone. O acompanhamento é só pelo protocolo anônimo.
+- **Fotos sem metadados**: a compressão no navegador redesenha a imagem e descarta o EXIF, inclusive o GPS embutido.
+- **RLS no Supabase**: qualquer pessoa pode inserir um relato válido, mas não pode forjar status, contadores ou foto de resolução; só gestores cadastrados em `managers` alteram status, e o banco recusa "Resolvido" sem foto.
+- **Chaves**: o front-end usa apenas a `anon key` (pública por natureza no Vite, protegida pela RLS). A `service_role` nunca entra no projeto. `.env*` está no `.gitignore`.
+- **XSS**: textos digitados são exibidos com o escape padrão do React; `dangerouslySetInnerHTML` não é usado.
+
+## Fluxo de desenvolvimento
+
+Toda mudança segue: **Issue → branch semântica (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`) → commits pequenos `<tipo>(<escopo>): <descrição>` → Pull Request com `Closes #n` → revisão (tipos, build, testes e varredura de segredos) → merge**.
+
+## Declaração de uso de IA
+
+Conforme o edital, declaro que este projeto foi desenvolvido com auxílio de inteligência artificial: o **Claude Code** (Anthropic, modelo Claude Opus 5.5) foi usado para gerar e revisar código, testes, o schema do banco e a documentação, a partir da especificação técnica escrita pelo autor. Todas as decisões de produto e a validação final são do autor.
+
+## Referências
+
+- Banco Mundial — retorno ao cidadão e engajamento em plataformas de zeladoria
+- mySociety (FixMyStreet) — relatos com foto têm maior taxa de resolução
+- Na Minha Rua LX — visualização de dados para o gestor
+- Matthews et al. / SeeClickFix — desigualdade de acesso e viés territorial
+- [Material Design 3](https://m3.material.io/blog) · [Laws of UX](https://lawsofux.com/) · [Heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) · [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios)
+
+Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright).
