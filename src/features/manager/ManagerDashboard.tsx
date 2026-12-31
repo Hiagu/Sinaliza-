@@ -48,11 +48,12 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
     }
   }
 
-  const summary: { label: string; value: number; icon: IconName; tone: string }[] = [
-    { label: 'Recebidos', value: stats.recebido, icon: 'inbox', tone: 'bg-surface-container-highest text-on-surface' },
-    { label: 'Em análise', value: stats.em_analise, icon: 'manage_search', tone: 'bg-tertiary-container text-on-tertiary-container' },
-    { label: 'Resolvidos', value: stats.resolvido, icon: 'task_alt', tone: 'bg-primary-container text-on-primary-container' },
-    { label: 'Contestados', value: stats.contestado, icon: 'warning', tone: 'bg-error-container text-on-error-container' },
+  // Mesmas cores dos rotulos de situacao (consistencia — Nielsen #4)
+  const summary: { label: string; value: number; icon: IconName; bg: string; fg: string }[] = [
+    { label: 'Recebidos', value: stats.recebido, icon: 'inbox', bg: 'var(--md-sys-color-surface-container-highest)', fg: 'var(--md-sys-color-on-surface)' },
+    { label: 'Em análise', value: stats.em_analise, icon: 'manage_search', bg: 'var(--md-cat-iluminacao-container)', fg: 'var(--md-cat-iluminacao-on-container)' },
+    { label: 'Resolvidos', value: stats.resolvido, icon: 'task_alt', bg: 'var(--md-cat-lixo-container)', fg: 'var(--md-cat-lixo-on-container)' },
+    { label: 'Contestados', value: stats.contestado, icon: 'warning', bg: 'var(--md-sys-color-error-container)', fg: 'var(--md-sys-color-on-error-container)' },
   ];
 
   return (
@@ -62,7 +63,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
           <img src="/favicon.svg" alt="" className="size-9" />
           <h1 className="type-title-large-emphasized">Sinaliza · Gestão</h1>
           {api.mode === 'demo' && (
-            <span className="inline-flex h-8 items-center rounded-corner-sm bg-tertiary-container px-3 type-title-medium text-on-tertiary-container">Demonstração</span>
+            <span className="inline-flex h-8 items-center rounded-corner-sm bg-secondary-container px-3 type-title-medium text-on-secondary-container">Demonstração</span>
           )}
         </div>
         <div className="flex items-center gap-2">
@@ -75,7 +76,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
 
       <section className="grid grid-cols-2 gap-3 px-4 pt-2 sm:grid-cols-4" aria-label="Resumo">
         {summary.map((s) => (
-          <div key={s.label} className={`flex items-center gap-3 rounded-corner-lg p-4 ${s.tone}`}>
+          <div key={s.label} className="flex items-center gap-3 rounded-corner-lg p-4" style={{ background: s.bg, color: s.fg }}>
             <Icon name={s.icon} size={28} />
             <div>
               <p className="type-headline-medium-emphasized leading-none">{s.value}</p>
