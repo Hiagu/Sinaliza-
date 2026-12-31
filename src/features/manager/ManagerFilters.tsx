@@ -20,7 +20,7 @@ export function ManagerFilters({
 
   return (
     <div role="group" aria-label="Filtros do painel" className="space-y-3">
-      <div className={`grid grid-cols-2 gap-3 ${showStatus ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
+      <div className={`grid grid-cols-2 gap-3 max-[399px]:grid-cols-1 ${showStatus ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
         <SelectField label="Bairro" value={value.neighborhood} disabled={!neighborhoods.length} onChange={(e) => set('neighborhood', e.target.value)}>
           <option value="todos">Todos os bairros</option>
           {neighborhoods.map((n) => (

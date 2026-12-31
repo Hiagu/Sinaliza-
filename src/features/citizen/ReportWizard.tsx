@@ -76,7 +76,8 @@ export default function ReportWizard() {
       firstRender.current = false;
       return;
     }
-    titleRef.current?.focus();
+    window.scrollTo(0, 0);
+    titleRef.current?.focus({ preventScroll: true });
   }, [step, duplicates.length]);
 
   if (result) return <Confirmation protocol={result.protocol} queued={result.queued} />;
@@ -142,7 +143,7 @@ export default function ReportWizard() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-surface">
-      <div className="sticky top-0 z-[500] bg-surface">
+      <div className="sticky top-0 z-[500] bg-surface [@media(max-height:500px)]:static">
         <TopAppBar
           title={duplicates.length ? 'Já relataram aqui perto' : TITLES[step - 1]}
           titleRef={titleRef}
@@ -294,7 +295,7 @@ export default function ReportWizard() {
       </Dialog>
 
       {step > 1 && !duplicates.length && (
-        <footer className="sticky bottom-0 bg-surface-container px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <footer className="sticky bottom-0 z-[500] bg-surface-container px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {step === 2 && (
             <Button size="m" fullWidth trailingIcon="chevron_right" onClick={() => goTo(3)}>
               {photos ? 'Continuar' : 'Continuar sem foto'}

@@ -81,7 +81,7 @@ export function PriorityQueue({
                 <span>aberto em {formatDate(r.createdAt)}</span>
               </p>
               <p className="mt-3 rounded-corner-md bg-surface-container-highest px-3 py-2 type-body-large text-on-surface">
-                <strong className="type-body-large-emphasized">Prioridade {s.total}</strong> = ({s.confirmations} conf. × {s.daysOpen} dias)
+                <strong className="type-body-large-emphasized">Prioridade {s.total}</strong> = ({s.confirmations} {s.confirmations === 1 ? 'pessoa' : 'pessoas'} × {s.daysOpen} {s.daysOpen === 1 ? 'dia' : 'dias'})
                 {s.dengueBonus ? ` + ${s.dengueBonus} dengue` : ''}
                 {s.equityWeight ? ` + ${s.equityWeight} equidade` : ''}
               </p>

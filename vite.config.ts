@@ -55,6 +55,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Permite o tunel temporario para testar no celular (ver README)
+  preview: { allowedHosts: ['.trycloudflare.com'] },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

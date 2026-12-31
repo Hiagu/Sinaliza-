@@ -9,11 +9,13 @@ import ReportWizard from './features/citizen/ReportWizard';
 import Tracking from './features/citizen/Tracking';
 import { startAutoSync } from './lib/outbox';
 import { showSnackbar } from './lib/snackbar';
+import { useScrollTopOnNavigate } from './lib/useScrollTopOnNavigate';
 
 // RNF03: painel do gestor e mapa de calor fora do bundle inicial do cidadao
 const ManagerApp = lazy(() => import('./features/manager/ManagerApp'));
 
 export default function App() {
+  useScrollTopOnNavigate();
   // RF06: reenvia relatos guardados offline assim que a conexao volta
   useEffect(
     () => startAutoSync((n) => showSnackbar(n === 1 ? 'A internet voltou: 1 relato guardado foi enviado.' : `A internet voltou: ${n} relatos guardados foram enviados.`)),

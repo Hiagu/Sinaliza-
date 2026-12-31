@@ -72,7 +72,7 @@ export function Dialog({
   if (!open) return null;
   // Portal no body: dentro de um bottom sheet (que rola e anima com transform), o "fixed" ficaria preso a ele
   return createPortal(
-    <div className="fixed inset-0 z-[1100] grid place-items-center p-6">
+    <div className="fixed inset-0 z-[1100] grid place-items-center p-6 max-[359px]:p-3">
       <div className={`absolute inset-0 animate-[snz-fade_200ms_var(--ease-effects)] ${blur ? 'bg-scrim/40 backdrop-blur-md' : 'bg-scrim/32'}`} onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
@@ -80,20 +80,22 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="relative max-h-[calc(100dvh-3rem)] w-full max-w-[560px] min-w-[280px] overflow-y-auto animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3"
+        className="relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[560px] min-w-[280px] flex-col animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3 max-[359px]:p-4"
       >
-        {icon && (
-          <span className="mx-auto mb-4 grid size-16 place-items-center rounded-corner-lg bg-primary-container text-on-primary-container" aria-hidden="true">
-            <Icon name={icon} size={32} />
-          </span>
-        )}
-        <h2 id={titleId} className={`mb-4 type-headline-small ${icon ? 'text-center' : ''}`}>
-          {title}
-        </h2>
-        <div id={bodyId} className="type-body-large text-on-surface-variant">
-          {children}
+        <div className="min-h-0 overflow-y-auto">
+          {icon && (
+            <span className="mx-auto mb-4 grid size-16 place-items-center rounded-corner-lg bg-primary-container text-on-primary-container [@media(max-height:600px)]:hidden" aria-hidden="true">
+              <Icon name={icon} size={32} />
+            </span>
+          )}
+          <h2 id={titleId} className={`mb-4 type-headline-small ${icon ? 'text-center' : ''}`}>
+            {title}
+          </h2>
+          <div id={bodyId} className="type-body-large text-on-surface-variant">
+            {children}
+          </div>
         </div>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap justify-end gap-2 pt-4">{actions}</div>
       </div>
     </div>,
     document.body,
