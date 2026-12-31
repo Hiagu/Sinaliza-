@@ -45,7 +45,7 @@ export function ResolveDialog({ report, onClose, onDone }: { report: Report | nu
           <PhotoCard
             title="Foto do local corrigido (obrigatória)"
             hint="Será mostrada ao cidadão como “Depois”."
-            emoji="✅"
+            icon="task_alt"
             value={photo}
             onChange={setPhoto}
           />
