@@ -141,3 +141,4 @@
 @media (prefers-reduced-motion: reduce) {
   .snz-loading { animation: none; border-radius: 30%; opacity: 0.8; }
 }
+@keyframes snz-dialog-in { from { transform: scale(0.92); opacity: 0; } }
