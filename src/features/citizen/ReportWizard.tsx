@@ -13,6 +13,7 @@ import { api } from '../../lib/api';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { useOnline } from '../../lib/hooks';
 import { submitReport } from '../../lib/outbox';
+import { markOwnReport } from '../../lib/ownReports';
 import { generateProtocol } from '../../lib/protocol';
 import type { CategoryId, Report } from '../../types';
 import { Confirmation } from './Confirmation';
@@ -101,6 +102,7 @@ export default function ReportWizard() {
         photoNear,
         createdAt: new Date().toISOString(),
       });
+      markOwnReport(protocol);
       setResult({ protocol, queued: res.status === 'queued' });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível enviar. Tente de novo.');
