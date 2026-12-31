@@ -34,6 +34,9 @@ body {
 .snz-pin > svg { transform: rotate(45deg); }
 .snz-pin.is-resolved { opacity: 0.7; }
 
+/* Fora do municipio atendido (limite oficial do IBGE) o mapa fica esmaecido */
+.snz-fora { fill: var(--md-sys-color-on-surface); fill-opacity: 0.18; stroke: var(--md-sys-color-primary); stroke-width: 3; }
+
 .snz-cluster {
   display: grid;
   place-items: center;
