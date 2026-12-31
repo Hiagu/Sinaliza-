@@ -11,6 +11,10 @@ import type { Report } from '../../types';
 
 export type MapMode = 'calor' | 'prioridade';
 
+/** Gradiente do mapa de calor (mesmo da legenda). */
+export const HEAT_GRADIENT: Record<number, string> = { 0.4: '#2563eb', 0.6: '#06b6d4', 0.7: '#84cc16', 0.8: '#facc15', 1: '#dc2626' };
+export const HEAT_LEGEND_CSS = `linear-gradient(to right, ${Object.values(HEAT_GRADIENT).join(', ')})`;
+
 /** RNF01: limite de pontos renderizados por viewport no mapa de calor. */
 const MAX_HEAT_POINTS = 2000;
 
@@ -75,7 +79,7 @@ export function ManagerMap({
           .filter((r) => bounds.contains([r.lat, r.lng]))
           .slice(0, MAX_HEAT_POINTS)
           .map((r) => [r.lat, r.lng, heatIntensity(r)] as L.LatLngTuple);
-        layerRef.current = new HeatLayer(points, { radius: 28, blur: 20, max: 1, minOpacity: 0.3 }) as unknown as L.Layer;
+        layerRef.current = new HeatLayer(points, { radius: 28, blur: 20, max: 1, minOpacity: 0.3, gradient: HEAT_GRADIENT }) as unknown as L.Layer;
       } else {
         const group = L.layerGroup();
         for (const r of reports) {
