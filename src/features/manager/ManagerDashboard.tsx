@@ -98,7 +98,10 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
       )}
 
       <div className="grid flex-1 gap-3 p-4 lg:grid-cols-[1fr_460px]">
-        <section className="relative flex min-h-[60vh] flex-col overflow-hidden rounded-corner-xl bg-surface" aria-label="Mapa">
+        <section
+          className="relative flex h-[clamp(320px,50dvh,560px)] flex-col overflow-hidden rounded-corner-xl bg-surface lg:h-[clamp(440px,calc(100dvh-16rem),760px)]"
+          aria-label="Mapa"
+        >
           <div className="max-w-md p-3">
             <ConnectedButtonGroup<MapMode>
               label="Modo do mapa"
