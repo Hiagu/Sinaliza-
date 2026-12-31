@@ -15,7 +15,7 @@ const ManagerApp = lazy(() => import('./features/manager/ManagerApp'));
 export default function App() {
   // RF06: reenvia relatos guardados offline assim que a conexao volta
   useEffect(
-    () => startAutoSync((n) => showSnackbar(n === 1 ? 'Conexão de volta: 1 relato guardado foi enviado.' : `Conexão de volta: ${n} relatos guardados foram enviados.`)),
+    () => startAutoSync((n) => showSnackbar(n === 1 ? 'A internet voltou: 1 relato guardado foi enviado.' : `A internet voltou: ${n} relatos guardados foram enviados.`)),
     [],
   );
 

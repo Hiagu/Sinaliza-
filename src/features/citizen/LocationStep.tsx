@@ -114,7 +114,7 @@ export function LocationStep({
   return (
     <div className="space-y-4">
       <div className="relative h-[clamp(220px,38dvh,360px)] overflow-hidden rounded-corner-xl">
-        <div ref={mapEl} className="absolute inset-0" role="region" aria-label="Mapa para confirmar a localização" />
+        <div ref={mapEl} className="absolute inset-0" role="region" aria-label="Mapa para marcar o local" />
       </div>
       <p className="type-body-large text-on-surface-variant">Toque no mapa ou arraste o pino até o local exato.</p>
 

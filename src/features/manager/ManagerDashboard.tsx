@@ -60,7 +60,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
   // Mesmas cores dos rotulos de situacao (consistencia — Nielsen #4)
   const summary: { label: string; value: number; icon: IconName; bg: string; fg: string }[] = [
     { label: 'Recebidos', value: stats.recebido, icon: 'inbox', bg: 'var(--md-sys-color-surface-container-highest)', fg: 'var(--md-sys-color-on-surface)' },
-    { label: 'Em análise', value: stats.em_analise, icon: 'manage_search', bg: 'var(--md-cat-iluminacao-container)', fg: 'var(--md-cat-iluminacao-on-container)' },
+    { label: 'Em andamento', value: stats.em_analise, icon: 'manage_search', bg: 'var(--md-cat-iluminacao-container)', fg: 'var(--md-cat-iluminacao-on-container)' },
     { label: 'Resolvidos', value: stats.resolvido, icon: 'task_alt', bg: 'var(--md-cat-lixo-container)', fg: 'var(--md-cat-lixo-on-container)' },
     { label: 'Contestados', value: stats.contestado, icon: 'warning', bg: 'var(--md-sys-color-error-container)', fg: 'var(--md-sys-color-on-error-container)' },
   ];

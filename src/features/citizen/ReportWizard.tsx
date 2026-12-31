@@ -207,7 +207,7 @@ export default function ReportWizard() {
         {step === 4 && category && location && (
           <>
             <TextArea
-              label="Descrição (opcional)"
+              label="Conte o que está acontecendo (se quiser)"
               value={description}
               onChange={(e) => setDescription(e.target.value.slice(0, MAX_DESCRIPTION))}
               rows={4}
@@ -250,19 +250,19 @@ export default function ReportWizard() {
       <Dialog
         open={confirmLeave}
         onClose={() => setConfirmLeave(false)}
-        title="Descartar relato?"
+        title="Apagar este relato?"
         actions={
           <>
             <Button variant="text" onClick={() => setConfirmLeave(false)}>
               Continuar
             </Button>
             <Button variant="text" onClick={() => navigate('/')}>
-              Descartar
+              Apagar
             </Button>
           </>
         }
       >
-        As fotos, o local e a descrição que você preencheu serão perdidos.
+        As fotos, o local e o texto que você colocou vão ser apagados.
       </Dialog>
 
       {step > 1 && !duplicates.length && (

@@ -52,7 +52,7 @@ export function ManagerFilters({
           <SelectField label="Situação" value={value.status} onChange={(e) => set('status', e.target.value as ManagerFilter['status'])}>
             <option value="abertos">Abertos</option>
             <option value="recebido">Recebido</option>
-            <option value="em_analise">Em análise</option>
+            <option value="em_analise">Em andamento</option>
             <option value="resolvido">Resolvido</option>
             <option value="todos">Todas as situações</option>
           </SelectField>
