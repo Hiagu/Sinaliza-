@@ -29,8 +29,8 @@ export function ManagerFilters({
             </option>
           ))}
         </SelectField>
-        <SelectField label="Categoria" value={value.category} onChange={(e) => set('category', e.target.value as ManagerFilter['category'])}>
-          <option value="todas">Todas as categorias</option>
+        <SelectField label="Tipo de problema" value={value.category} onChange={(e) => set('category', e.target.value as ManagerFilter['category'])}>
+          <option value="todas">Todos os tipos</option>
           {CATEGORIES.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
