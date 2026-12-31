@@ -1,12 +1,13 @@
 import * as L from 'leaflet';
 import type { Report } from '../types';
 import { getCategory, STATUS_LABEL } from './categories';
+import { iconSvg } from './icons';
 
 export const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
 export function createBaseMap(el: HTMLElement, center: L.LatLngExpression, zoom = 13): L.Map {
   const map = L.map(el, { center, zoom, zoomControl: false, attributionControl: true });
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.control.zoom({ position: 'bottomright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: OSM_ATTRIBUTION,
@@ -23,9 +24,9 @@ export function categoryIcon(report: Pick<Report, 'category' | 'status'>, extraC
   const resolved = report.status === 'resolvido' ? ' is-resolved' : '';
   return L.divIcon({
     className: '',
-    html: `<div class="snz-pin${resolved} ${extraClass}" style="background:${c.color}"><span aria-hidden="true">${c.icon}</span></div>`,
-    iconSize: [40, 40],
-    iconAnchor: [20, 40],
+    html: `<div class="snz-pin${resolved} ${extraClass}" style="--pin:${c.color};--pin-on:${c.onColor}">${iconSvg(c.icon, 22)}</div>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 44],
   });
 }
 
