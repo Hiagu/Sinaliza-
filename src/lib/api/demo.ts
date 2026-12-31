@@ -1,6 +1,6 @@
 import type { CategoryId, Report, ReportDraft, Status } from '../../types';
 import { CATEGORIES } from '../categories';
-import { findNearbyDuplicates } from '../geo';
+import { findNearbyDuplicates, pointInPolygon } from '../geo';
 import { idb } from '../idb';
 import { blobToDataUrl } from '../image';
 import { MUNICIPALITIES } from '../municipalities';
@@ -25,9 +25,17 @@ function seedReports(): Report[] {
   const out: Report[] = [];
   const statuses: Status[] = ['recebido', 'recebido', 'em_analise', 'resolvido'];
   for (const m of MUNICIPALITIES) {
-    const count = m.id === 'teresina' ? 45 : 10;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < 60; i++) {
       const n = m.neighborhoods[Math.floor(rnd() * m.neighborhoods.length)];
+      // Ponto sorteado perto do centro do bairro, mas sempre dentro do contorno oficial
+      let pt = n.center;
+      for (let t = 0; t < 60; t++) {
+        const c = { lat: n.center.lat + (rnd() - 0.5) * 0.012, lng: n.center.lng + (rnd() - 0.5) * 0.012 };
+        if (!n.polygon || pointInPolygon(c, n.polygon)) {
+          pt = c;
+          break;
+        }
+      }
       const cat = CATEGORIES[Math.floor(rnd() * CATEGORIES.length)].id;
       const daysAgo = Math.floor(rnd() * 40);
       const created = new Date(Date.now() - daysAgo * 86_400_000 - rnd() * 86_400_000);
@@ -42,8 +50,8 @@ function seedReports(): Report[] {
         protocol: generateProtocol((k) => Uint8Array.from({ length: k }, () => Math.floor(rnd() * 256))),
         category: cat,
         status,
-        lat: n.center.lat + (rnd() - 0.5) * 0.018,
-        lng: n.center.lng + (rnd() - 0.5) * 0.018,
+        lat: pt.lat,
+        lng: pt.lng,
         municipalityId: m.id,
         neighborhood: n.name,
         description: '',
@@ -64,11 +72,14 @@ function seedReports(): Report[] {
   return out;
 }
 
+const SEED_VERSION = 'piripiri-1';
+
 async function ensureSeeded() {
-  const seeded = await idb.get<boolean>('meta', 'seeded');
-  if (seeded) return;
+  if ((await idb.get<string | boolean>('meta', 'seeded')) === SEED_VERSION) return;
+  // Troca de municipio/dados: descarta relatos de demonstracao antigos
+  for (const r of await idb.getAll<Report>('demo-reports')) await idb.delete('demo-reports', r.id);
   for (const r of seedReports()) await idb.put('demo-reports', r);
-  await idb.put('meta', true, 'seeded');
+  await idb.put('meta', SEED_VERSION, 'seeded');
 }
 
 async function all(): Promise<Report[]> {

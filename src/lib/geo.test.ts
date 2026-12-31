@@ -23,9 +23,9 @@ describe('geofencing municipal', () => {
     expect(pointInPolygon({ lat: 0.5, lng: 0.5 }, square)).toBe(true);
     expect(pointInPolygon({ lat: 1.5, lng: 0.5 }, square)).toBe(false);
   });
-  it('encontra Teresina pelo centro e rejeita Fortaleza', () => {
-    expect(findMunicipality({ lat: -5.0892, lng: -42.8019 })?.id).toBe('teresina');
-    expect(findMunicipality({ lat: -3.7319, lng: -38.5267 })).toBeNull();
+  it('encontra Piripiri pelo centro e rejeita Teresina', () => {
+    expect(findMunicipality({ lat: -4.27691, lng: -41.77823 })?.id).toBe('piripiri');
+    expect(findMunicipality({ lat: -5.0892, lng: -42.8019 })).toBeNull();
   });
   it('todos os centros e bairros caem dentro do proprio municipio', () => {
     for (const m of MUNICIPALITIES) {
@@ -33,14 +33,27 @@ describe('geofencing municipal', () => {
       for (const n of m.neighborhoods) expect(findMunicipality(n.center)?.id).toBe(m.id);
     }
   });
-  it('retorna o bairro mais proximo', () => {
-    const the = MUNICIPALITIES[0];
-    expect(nearestNeighborhood({ lat: -5.0885, lng: -42.7335 }, the)?.name).toBe('Dirceu Arcoverde');
+  it('retorna o bairro cujo contorno contem o ponto', () => {
+    const m = MUNICIPALITIES[0];
+    expect(nearestNeighborhood({ lat: -4.27691, lng: -41.77823 }, m)?.name).toBe('Centro');
+    for (const n of m.neighborhoods) expect(nearestNeighborhood(n.center, m)?.name).toBe(n.name);
+  });
+  it('nao inventa bairro para ponto na zona rural', () => {
+    const p = { lat: -4.45, lng: -41.85 };
+    expect(findMunicipality(p)?.id).toBe('piripiri');
+    expect(nearestNeighborhood(p, MUNICIPALITIES[0])).toBeNull();
+  });
+  it('sem contornos, usa o centro de bairro mais proximo', () => {
+    const m = { ...MUNICIPALITIES[0], neighborhoods: [
+      { name: 'Norte', center: { lat: -4.2, lng: -41.8 }, equityWeight: 0 },
+      { name: 'Sul', center: { lat: -4.3, lng: -41.8 }, equityWeight: 0 },
+    ] };
+    expect(nearestNeighborhood({ lat: -4.29, lng: -41.8 }, m)?.name).toBe('Sul');
   });
 });
 
 describe('findNearbyDuplicates', () => {
-  const base = { lat: -5.0892, lng: -42.8019 };
+  const base = { lat: -4.27691, lng: -41.77823 };
   it('sugere relato aberto da mesma categoria a ate 30 m', () => {
     const near = makeReport({ id: 'a', lat: base.lat + 0.0001 }); // ~11 m
     const far = makeReport({ id: 'b', lat: base.lat + 0.001 }); // ~111 m

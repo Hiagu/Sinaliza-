@@ -24,14 +24,23 @@ export interface LatLng {
 }
 
 export interface Neighborhood {
+  /** Codigo oficial do bairro no IBGE (Censo 2022) */
+  code?: string;
+  /** Nome usado no app e salvo nos relatos (ex.: "Petecas") */
   name: string;
+  /** Nome oficial completo (ex.: "Petecas e Residenciais Petecas 1, 2, 3 e 4") */
+  officialName?: string;
   center: LatLng;
+  /** Contorno oficial simplificado */
+  polygon?: LatLng[];
   /** Peso de equidade (0–30): bairros com menor acesso digital recebem mais */
   equityWeight: number;
 }
 
 export interface Municipality {
   id: string;
+  /** Codigo do municipio no IBGE */
+  ibgeCode?: string;
   name: string;
   uf: string;
   center: LatLng;

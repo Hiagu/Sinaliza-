@@ -31,8 +31,11 @@ export function findMunicipality(p: LatLng, list: Municipality[] = MUNICIPALITIE
   return list.find((m) => pointInPolygon(p, m.polygon)) ?? null;
 }
 
-/** Bairro aproximado: centro de bairro mais proximo dentro do municipio. */
+/** Bairro do ponto: contorno oficial que contem o ponto; sem contorno, o centro mais proximo. */
 export function nearestNeighborhood(p: LatLng, m: Municipality): Neighborhood | null {
+  const inside = m.neighborhoods.find((n) => n.polygon && pointInPolygon(p, n.polygon));
+  if (inside) return inside;
+  if (m.neighborhoods.some((n) => n.polygon)) return null;
   let best: Neighborhood | null = null;
   let bestD = Infinity;
   for (const n of m.neighborhoods) {

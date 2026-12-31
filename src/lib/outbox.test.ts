@@ -11,7 +11,7 @@ vi.mock('./api', async () => {
 
 function draft(protocol: string): ReportDraft {
   return {
-    protocol, category: 'buraco', lat: -5.08, lng: -42.8, municipalityId: 'teresina',
+    protocol, category: 'buraco', lat: -4.2769, lng: -41.7782, municipalityId: 'piripiri',
     neighborhood: 'Centro', description: '', photoFar: null, photoNear: null, createdAt: new Date().toISOString(),
   };
 }

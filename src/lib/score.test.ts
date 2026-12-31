@@ -1,20 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { makeReport } from '../test/fixtures';
-import { DENGUE_BONUS, isContested, priorityScore, sortByPriority } from './score';
+import { MUNICIPALITIES } from './municipalities';
+import { DENGUE_BONUS, equityWeightFor, isContested, priorityScore, sortByPriority } from './score';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
 
 describe('priorityScore', () => {
   it('aplica (confirmacoes x dias) + dengue + equidade', () => {
-    const r = makeReport({ category: 'dengue', confirmations: 4, createdAt: daysAgo(3), neighborhood: 'Vale do Gavião' });
+    const r = makeReport({ category: 'dengue', confirmations: 4, createdAt: daysAgo(3), neighborhood: 'Centro' });
     const s = priorityScore(r, now);
     expect(s.confirmations).toBe(5);
     expect(s.daysOpen).toBe(3);
     expect(s.base).toBe(15);
     expect(s.dengueBonus).toBe(DENGUE_BONUS);
-    expect(s.equityWeight).toBe(30);
-    expect(s.total).toBe(15 + DENGUE_BONUS + 30);
+    expect(s.equityWeight).toBe(equityWeightFor(r));
+    expect(s.total).toBe(15 + DENGUE_BONUS + s.equityWeight);
+  });
+  it('le o peso de equidade do bairro cadastrado e usa 0 para bairro desconhecido', () => {
+    const centro = MUNICIPALITIES[0].neighborhoods.find((n) => n.name === 'Centro');
+    expect(equityWeightFor({ municipalityId: 'piripiri', neighborhood: 'Centro' })).toBe(centro?.equityWeight);
+    expect(equityWeightFor({ municipalityId: 'piripiri', neighborhood: 'Inexistente' })).toBe(0);
   });
   it('conta no minimo 1 dia e zera relatos resolvidos', () => {
     expect(priorityScore(makeReport({ createdAt: now.toISOString() }), now).daysOpen).toBe(1);
