@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { BottomSheet, Button, CategoryBadge } from '../../components/ui';
+import { CategoryBadge } from '../../components/m3/Badges';
+import { BottomSheet } from '../../components/m3/BottomSheet';
+import { Button } from '../../components/m3/Button';
+import { TextArea } from '../../components/m3/TextField';
 import { api } from '../../lib/api';
 import type { Report } from '../../types';
 import { PhotoCard } from '../citizen/PhotoCard';
@@ -40,7 +43,7 @@ export function ResolveDialog({ report, onClose, onDone }: { report: Report | nu
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <CategoryBadge id={report.category} />
-            <span className="font-mono text-sm">{report.protocol}</span>
+            <span className="font-mono type-body-large">{report.protocol}</span>
           </div>
           <PhotoCard
             title="Foto do local corrigido (obrigatória)"
@@ -49,20 +52,17 @@ export function ResolveDialog({ report, onClose, onDone }: { report: Report | nu
             value={photo}
             onChange={setPhoto}
           />
-          <div>
-            <label htmlFor="obs" className="mb-1 block font-medium">Observação pública (opcional)</label>
-            <textarea
-              id="obs"
-              rows={2}
-              maxLength={300}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-2xl border border-outline/50 p-3 text-base"
-              placeholder="Ex.: buraco tapado pela equipe de obras."
-            />
-          </div>
-          {error && <p role="alert" className="text-danger">{error}</p>}
-          <Button className="w-full" disabled={!photo || busy} onClick={() => void confirm()}>
+          <TextArea
+            label="Observação pública (opcional)"
+            rows={2}
+            maxLength={300}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Ex.: buraco tapado pela equipe de obras."
+            counter={{ value: note.length, max: 300 }}
+            error={error}
+          />
+          <Button size="m" fullWidth icon="task_alt" disabled={!photo || busy} onClick={() => void confirm()}>
             {busy ? 'Salvando…' : photo ? 'Confirmar resolução' : 'Adicione a foto para confirmar'}
           </Button>
         </div>
