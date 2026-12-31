@@ -20,6 +20,7 @@ export const GUIDE: GuideStep[] = [
     title: 'O mapa',
     text: [
       'Cada marcador é um problema que alguém avisou. Os círculos com número juntam vários problemas perto um do outro: toque neles para aproximar.',
+      'Problemas já consertados aparecem com um sinal de “feito” por 30 dias e depois saem do mapa.',
       'Use “Abertos”, “Resolvidos” e “Bairro” para escolher o que aparece. O botão “Atualizar” busca os avisos mais novos.',
     ],
   },

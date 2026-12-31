@@ -18,6 +18,7 @@ import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet'
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { placeLabel } from '../../lib/place';
 import { normalizeProtocol } from '../../lib/protocol';
+import { isOnPublicMap, RESOLVED_ON_MAP_DAYS } from '../../lib/publicMap';
 import { matchesQuery } from '../../lib/text';
 import type { CategoryId, Report } from '../../types';
 import { SupportButton } from './SupportButton';
@@ -61,6 +62,7 @@ export default function PublicMap() {
         if (debCategory && r.category !== debCategory) return false;
         if (bairro && r.neighborhood !== bairro) return false;
         if (debStatus === 'abertos') return r.status !== 'resolvido';
+        if (!isOnPublicMap(r)) return false;
         if (debStatus === 'resolvidos') return r.status === 'resolvido';
         return true;
       }),
@@ -188,6 +190,12 @@ export default function PublicMap() {
         </form>
 
         <ConnectedButtonGroup label="Situação dos relatos" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
+        {statusFilter !== 'abertos' && (
+          <p className="flex items-center gap-2 type-body-medium text-on-surface-variant">
+            <Icon name="task_alt" size={18} className="shrink-0 text-[var(--md-cat-lixo)]" />
+            Resolvidos ficam no mapa por {RESOLVED_ON_MAP_DAYS} dias. Os mais antigos ficam no histórico, pelo protocolo.
+          </p>
+        )}
 
         <div role="group" aria-label="Filtrar por tipo de problema (toque de novo para mostrar todos)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
           <FilterChip icon="location_on" selected={!!bairro} onClick={() => setBairroSheet(true)}>
