@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import PublicMap from './features/citizen/PublicMap';
+import ReportWizard from './features/citizen/ReportWizard';
 import { startAutoSync } from './lib/outbox';
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<PublicMap />} />
+      <Route path="/reportar" element={<ReportWizard />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
