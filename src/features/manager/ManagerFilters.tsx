@@ -1,8 +1,8 @@
+import { FilterChip } from '../../components/m3/Chip';
+import { SelectField } from '../../components/m3/TextField';
 import { CATEGORIES } from '../../lib/categories';
 import type { ManagerFilter } from '../../lib/managerFilters';
 import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
-
-const selectClass = 'min-h-12 rounded-2xl border border-outline/50 bg-surface px-3 text-base';
 
 /** Filtros avancados do gestor (RF11). */
 export function ManagerFilters({ value, onChange }: { value: ManagerFilter; onChange: (f: ManagerFilter) => void }) {
@@ -10,73 +10,62 @@ export function ManagerFilters({ value, onChange }: { value: ManagerFilter; onCh
   const neighborhoods = value.municipalityId === 'todos' ? [] : (getMunicipality(value.municipalityId)?.neighborhoods ?? []);
 
   return (
-    <div className="flex flex-wrap items-end gap-2" role="group" aria-label="Filtros do painel">
-      <label className="flex flex-col text-sm font-medium">
-        Município
-        <select
-          className={selectClass}
+    <div role="group" aria-label="Filtros do painel" className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <SelectField
+          label="Município"
           value={value.municipalityId}
           onChange={(e) => onChange({ ...value, municipalityId: e.target.value, neighborhood: 'todos' })}
         >
-          <option value="todos">Todos</option>
+          <option value="todos">Todos os municípios</option>
           {MUNICIPALITIES.map((m) => (
-            <option key={m.id} value={m.id}>{m.name}</option>
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
           ))}
-        </select>
-      </label>
-      <label className="flex flex-col text-sm font-medium">
-        Bairro
-        <select className={selectClass} value={value.neighborhood} disabled={!neighborhoods.length} onChange={(e) => set('neighborhood', e.target.value)}>
-          <option value="todos">Todos</option>
+        </SelectField>
+        <SelectField label="Bairro" value={value.neighborhood} disabled={!neighborhoods.length} onChange={(e) => set('neighborhood', e.target.value)}>
+          <option value="todos">Todos os bairros</option>
           {neighborhoods.map((n) => (
-            <option key={n.name} value={n.name}>{n.name}</option>
+            <option key={n.name} value={n.name}>
+              {n.name}
+            </option>
           ))}
-        </select>
-      </label>
-      <label className="flex flex-col text-sm font-medium">
-        Categoria
-        <select className={selectClass} value={value.category} onChange={(e) => set('category', e.target.value as ManagerFilter['category'])}>
-          <option value="todas">Todas</option>
+        </SelectField>
+        <SelectField label="Categoria" value={value.category} onChange={(e) => set('category', e.target.value as ManagerFilter['category'])}>
+          <option value="todas">Todas as categorias</option>
           {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>{c.label}</option>
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
           ))}
-        </select>
-      </label>
-      <label className="flex flex-col text-sm font-medium">
-        Situação
-        <select className={selectClass} value={value.status} onChange={(e) => set('status', e.target.value as ManagerFilter['status'])}>
+        </SelectField>
+        <SelectField label="Situação" value={value.status} onChange={(e) => set('status', e.target.value as ManagerFilter['status'])}>
           <option value="abertos">Abertos</option>
           <option value="recebido">Recebido</option>
           <option value="em_analise">Em análise</option>
           <option value="resolvido">Resolvido</option>
-          <option value="todos">Todos</option>
-        </select>
-      </label>
-      <label className="flex flex-col text-sm font-medium">
-        Período
-        <select className={selectClass} value={value.periodDays} onChange={(e) => set('periodDays', Number(e.target.value))}>
-          <option value={0}>Tudo</option>
-          <option value={7}>7 dias</option>
-          <option value={30}>30 dias</option>
-          <option value={90}>90 dias</option>
-        </select>
-      </label>
-      <button
-        type="button"
-        aria-pressed={value.category === 'dengue'}
-        onClick={() => set('category', value.category === 'dengue' ? 'todas' : 'dengue')}
-        className={`min-h-12 rounded-full border-2 px-4 font-medium ${value.category === 'dengue' ? 'border-transparent bg-[#7d2ea8] text-white' : 'border-outline/40'}`}
-      >
-        🦟 Só dengue
-      </button>
-      <button
-        type="button"
-        aria-pressed={value.onlyContested}
-        onClick={() => onChange({ ...value, onlyContested: !value.onlyContested, status: !value.onlyContested ? 'resolvido' : 'abertos' })}
-        className={`min-h-12 rounded-full border-2 px-4 font-medium ${value.onlyContested ? 'border-transparent bg-warning text-white' : 'border-outline/40'}`}
-      >
-        ⚠️ Só contestados
-      </button>
+          <option value="todos">Todas as situações</option>
+        </SelectField>
+        <SelectField label="Período" value={value.periodDays} onChange={(e) => set('periodDays', Number(e.target.value))}>
+          <option value={0}>Todo o período</option>
+          <option value={7}>Últimos 7 dias</option>
+          <option value={30}>Últimos 30 dias</option>
+          <option value={90}>Últimos 90 dias</option>
+        </SelectField>
+      </div>
+      <div className="flex flex-wrap gap-2 py-2">
+        <FilterChip icon="pest_control" selected={value.category === 'dengue'} onClick={() => set('category', value.category === 'dengue' ? 'todas' : 'dengue')}>
+          Só dengue
+        </FilterChip>
+        <FilterChip
+          icon="warning"
+          selected={value.onlyContested}
+          onClick={() => onChange({ ...value, onlyContested: !value.onlyContested, status: !value.onlyContested ? 'resolvido' : 'abertos' })}
+        >
+          Só contestados
+        </FilterChip>
+      </div>
     </div>
   );
 }
