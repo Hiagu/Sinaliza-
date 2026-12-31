@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
-import { Button } from '../../components/m3/Button';
+import { Button, buttonClasses } from '../../components/m3/Button';
 import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
 import { Card } from '../../components/m3/Card';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { Tabs } from '../../components/m3/Tabs';
 import type { IconName } from '../../lib/icons';
 import { api, type ManagerSession } from '../../lib/api';
-import { useDebounced, useReports } from '../../lib/hooks';
+import { useDebounced, useManualRefresh, useReports } from '../../lib/hooks';
 import { applyManagerFilter, criticalAreas, DEFAULT_FILTER, type ManagerFilter } from '../../lib/managerFilters';
 import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
 import { isContested, sortByPriority } from '../../lib/score';
@@ -25,6 +25,7 @@ type Tab = 'mapa' | 'graficos' | 'lugares' | 'historico';
 /** Painel analitico do gestor: mapa e fila, graficos, bairros e ruas, historico (RF11–RF13). */
 export function ManagerDashboard({ session }: { session: ManagerSession }) {
   const { reports, loading, error, refresh } = useReports();
+  const [refreshing, runRefresh] = useManualRefresh(refresh);
   const [filter, setFilter] = useState<ManagerFilter>(DEFAULT_FILTER);
   const [mode, setMode] = useState<MapMode>('calor');
   const [tab, setTab] = useState<Tab>('mapa');
@@ -77,6 +78,10 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden type-body-large text-on-surface-variant sm:inline">{session.email}</span>
+          <button type="button" onClick={runRefresh} disabled={refreshing} className={buttonClasses({ variant: 'tonal' })}>
+            <Icon name="refresh" size={20} className={refreshing ? 'snz-spin' : ''} />
+            <span>{refreshing ? 'Atualizando…' : 'Atualizar'}</span>
+          </button>
           <Button variant="text" icon="logout" onClick={() => void api.signOut()}>
             Sair
           </Button>
