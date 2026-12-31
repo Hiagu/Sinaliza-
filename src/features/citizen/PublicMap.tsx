@@ -29,17 +29,18 @@ export default function PublicMap() {
   const clusterRef = useRef<MarkerClusterGroup | null>(null);
 
   // RNF01: debounce de 300 ms nos filtros antes de redesenhar os pinos
-  const filters = useDebounced({ category, statusFilter }, 300);
+  const debCategory = useDebounced(category, 300);
+  const debStatus = useDebounced(statusFilter, 300);
 
   const visible = useMemo(
     () =>
       reports.filter((r) => {
-        if (filters.category && r.category !== filters.category) return false;
-        if (filters.statusFilter === 'abertos') return r.status !== 'resolvido';
-        if (filters.statusFilter === 'resolvidos') return r.status === 'resolvido';
+        if (debCategory && r.category !== debCategory) return false;
+        if (debStatus === 'abertos') return r.status !== 'resolvido';
+        if (debStatus === 'resolvidos') return r.status === 'resolvido';
         return true;
       }),
-    [reports, filters],
+    [reports, debCategory, debStatus],
   );
 
   useEffect(() => {
