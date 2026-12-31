@@ -94,7 +94,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
 
       <section className="grid grid-cols-2 gap-3 px-4 pt-2 sm:grid-cols-4" aria-label="Resumo">
         {summary.map((s) => (
-          <div key={s.label} className="flex items-center gap-3 rounded-corner-lg p-4" style={{ background: s.bg, color: s.fg }}>
+          <div key={s.label} className="flex min-w-0 items-center gap-3 rounded-corner-lg p-4 max-[399px]:flex-col max-[399px]:items-start max-[399px]:gap-1" style={{ background: s.bg, color: s.fg }}>
             <Icon name={s.icon} size={28} />
             <div>
               <p className="type-headline-medium-emphasized leading-none">{s.value}</p>

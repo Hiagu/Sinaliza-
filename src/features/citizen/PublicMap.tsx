@@ -142,7 +142,7 @@ export default function PublicMap() {
   return (
     <div className="flex h-dvh flex-col bg-surface [@media(max-height:600px)]:h-auto">
       <header className="z-[500] space-y-3 bg-surface px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3">
-        <div className="flex h-14 items-center gap-3">
+        <div className="flex h-14 items-center gap-3 max-[359px]:gap-1">
           <img src="/favicon.svg" alt="" className="size-9" />
           <h1 className="flex-1 type-title-large-emphasized text-on-surface">Sinaliza</h1>
           <Link to="/ajuda" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Como usar" title="Como usar">
@@ -162,8 +162,8 @@ export default function PublicMap() {
 
         {/* Barra de busca M3: 56dp, canto total, surface-container-high */}
         <form onSubmit={search} role="search">
-          <div className="flex h-14 items-center gap-1 rounded-full bg-surface-container-high pr-2 pl-6 focus-within:outline-3 focus-within:outline-primary">
-            <Icon name="search" className="text-on-surface-variant" />
+          <div className="flex h-14 items-center gap-1 rounded-full bg-surface-container-high pr-2 pl-6 max-[399px]:pl-2 focus-within:outline-3 focus-within:outline-primary">
+            <Icon name="search" className="text-on-surface-variant max-[399px]:hidden" />
             <label htmlFor="protocolo" className="sr-only">
               Acompanhar protocolo
             </label>

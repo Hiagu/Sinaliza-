@@ -43,8 +43,8 @@ export function ManagerLogin() {
             <Icon name="info" />
             Modo demonstração: os dados ficam só neste aparelho e não há senha.
           </p>
-          <Button size="m" fullWidth icon="lock" disabled={busy} onClick={() => void api.signIn('gestor@demo', '')}>
-            Entrar no modo demonstração
+          <Button size="m" fullWidth icon="lock" className="max-[359px]:px-3" disabled={busy} onClick={() => void api.signIn('gestor@demo', '')}>
+            Entrar na demonstração
           </Button>
         </div>
       ) : (
