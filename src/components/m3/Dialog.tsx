@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { IconName } from '../../lib/icons';
 import { Icon } from '../Icon';
 
@@ -45,6 +46,7 @@ export function Dialog({
     box?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // preventDefault na fase de captura: um bottom sheet por baixo ve a tecla ja tratada e nao fecha junto
         e.preventDefault();
         onCloseRef.current();
       } else if (e.key === 'Tab' && box) {
@@ -60,15 +62,16 @@ export function Dialog({
         }
       }
     };
-    document.addEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onKey, true);
       previous?.focus?.();
     };
   }, [open]);
 
   if (!open) return null;
-  return (
+  // Portal no body: dentro de um bottom sheet (que rola e anima com transform), o "fixed" ficaria preso a ele
+  return createPortal(
     <div className="fixed inset-0 z-[1100] grid place-items-center p-6">
       <div className={`absolute inset-0 animate-[snz-fade_200ms_var(--ease-effects)] ${blur ? 'bg-scrim/40 backdrop-blur-md' : 'bg-scrim/32'}`} onClick={onClose} aria-hidden="true" />
       <div
@@ -92,6 +95,7 @@ export function Dialog({
         </div>
         <div className="mt-6 flex flex-wrap justify-end gap-2">{actions}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
