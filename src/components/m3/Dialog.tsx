@@ -33,6 +33,10 @@ export function Dialog({
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const bodyId = useId();
+  // onClose costuma ser uma funcao nova a cada render: guardada numa ref, o efeito abaixo
+  // roda so ao abrir/fechar. Antes, cada letra digitada devolvia o foco ao primeiro botao (o X).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +46,7 @@ export function Dialog({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       } else if (e.key === 'Tab' && box) {
         const items = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)];
         const first = items[0];
@@ -61,7 +65,7 @@ export function Dialog({
       document.removeEventListener('keydown', onKey);
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (

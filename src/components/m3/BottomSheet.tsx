@@ -10,6 +10,10 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 export function BottomSheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
+  // onClose costuma ser uma funcao nova a cada render: guardada numa ref, o efeito abaixo
+  // roda so ao abrir/fechar. Antes, cada letra digitada devolvia o foco ao primeiro botao (o X).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -19,7 +23,7 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab' || !sheet) return;
@@ -43,7 +47,7 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return (
