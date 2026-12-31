@@ -27,10 +27,11 @@ export function createBaseMap(el: HTMLElement, center: L.LatLngExpression, zoom 
  */
 export function categoryIcon(report: Pick<Report, 'category' | 'status'>, extraClass = ''): L.DivIcon {
   const c = getCategory(report.category);
-  const resolved = report.status === 'resolvido' ? ' is-resolved' : '';
+  // Resolvido troca o icone da categoria por um "feito" (forma e icone diferentes, nao so cor)
+  const resolved = report.status === 'resolvido';
   return L.divIcon({
     className: '',
-    html: `<div class="snz-pin${resolved} ${extraClass}" style="--pin:${c.color};--pin-on:${c.onColor}">${iconSvg(c.icon, 22)}</div>`,
+    html: `<div class="snz-pin${resolved ? ' is-resolved' : ''} ${extraClass}" style="--pin:${c.color};--pin-on:${c.onColor}">${iconSvg(resolved ? 'task_alt' : c.icon, 22)}</div>`,
     iconSize: [44, 44],
     iconAnchor: [22, 44],
   });

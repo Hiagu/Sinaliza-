@@ -33,7 +33,11 @@ body {
   box-shadow: var(--shadow-elevation-2);
 }
 .snz-pin > svg { transform: rotate(45deg); }
-.snz-pin.is-resolved { opacity: 0.7; }
+.snz-pin.is-resolved {
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-cat-lixo);
+  border-color: var(--md-cat-lixo);
+}
 
 /* Fora do municipio atendido (limite oficial do IBGE) o mapa fica esmaecido */
 .snz-fora { fill: var(--md-sys-color-on-surface); fill-opacity: 0.18; stroke: var(--md-sys-color-primary); stroke-width: 3; }
