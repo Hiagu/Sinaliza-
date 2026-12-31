@@ -141,7 +141,7 @@ export default function ReportWizard() {
               mesmo problema, apoie o relato: isso aumenta a prioridade.
             </p>
             <div className="space-y-3 rounded-3xl border border-outline/30 p-4">
-              <CategoryBadge id={duplicates[0].category} size="sm" />
+              <CategoryBadge id={duplicates[0].category} />
               <p className="font-mono font-semibold">{duplicates[0].protocol}</p>
               <p className="text-muted">👀 {duplicates[0].confirmations} pessoa(s) também viram</p>
               <SupportButton report={duplicates[0]} onDone={() => navigate(`/protocolo/${duplicates[0].protocol}`)} />
@@ -181,7 +181,7 @@ export default function ReportWizard() {
 
             <section className="space-y-2 rounded-3xl bg-surface-dim p-4" aria-label="Resumo do relato">
               <h2 className="font-bold">Resumo</h2>
-              <CategoryBadge id={category} size="sm" />
+              <CategoryBadge id={category} />
               <p>📷 {photos ? `${photos} foto(s)` : 'Sem fotos'}</p>
               <p>
                 📍 {location.neighborhood ? `${location.neighborhood}, ` : ''}

@@ -1,6 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { getCategory, STATUS_ICON, STATUS_LABEL } from '../lib/categories';
-import type { CategoryId, Status } from '../types';
+
+// Legado: usado pelo painel do gestor ate a migracao para src/components/m3.
+export { CategoryBadge, StatusBadge } from './m3/Badges';
+export { formatDate, formatDateTime } from '../lib/format';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
@@ -47,34 +49,6 @@ export function ProgressBar({ step, total }: { step: number; total: number }) {
         <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
-  );
-}
-
-export function CategoryBadge({ id, size = 'md' }: { id: CategoryId; size?: 'sm' | 'md' }) {
-  const c = getCategory(id);
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-semibold text-white ${size === 'sm' ? 'px-2.5 py-0.5 text-sm' : 'px-3 py-1 text-base'}`}
-      style={{ background: c.color }}
-    >
-      <span aria-hidden="true">{c.icon}</span>
-      {c.label}
-    </span>
-  );
-}
-
-const STATUS_STYLE: Record<Status, string> = {
-  recebido: 'bg-surface-dim text-on-surface border-outline',
-  em_analise: 'bg-[#fff4e0] text-warning border-warning',
-  resolvido: 'bg-[#e6f4ea] text-success border-success',
-};
-
-export function StatusBadge({ status }: { status: Status }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-sm font-semibold ${STATUS_STYLE[status]}`}>
-      <span aria-hidden="true">{STATUS_ICON[status]}</span>
-      {STATUS_LABEL[status]}
-    </span>
   );
 }
 
@@ -127,16 +101,6 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
       </section>
     </div>
   );
-}
-
-export function formatDate(iso: string | null): string {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
-}
-
-export function formatDateTime(iso: string | null): string {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 export function Spinner({ label = 'Carregando…' }: { label?: string }) {

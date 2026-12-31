@@ -39,7 +39,7 @@ export function ResolveDialog({ report, onClose, onDone }: { report: Report | nu
       {report && (
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <CategoryBadge id={report.category} size="sm" />
+            <CategoryBadge id={report.category} />
             <span className="font-mono text-sm">{report.protocol}</span>
           </div>
           <PhotoCard

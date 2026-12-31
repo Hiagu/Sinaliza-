@@ -85,7 +85,7 @@ export default function Tracking() {
           <div role="status" className="space-y-2 rounded-3xl bg-[#fff4e0] p-5 text-warning">
             <p className="text-lg font-bold">📶 Aguardando conexão</p>
             <p>Este relato está guardado no seu aparelho e será enviado sozinho quando a internet voltar.</p>
-            <CategoryBadge id={pending.category} size="sm" />
+            <CategoryBadge id={pending.category} />
           </div>
         )}
 

@@ -35,7 +35,7 @@ export function PriorityQueue({
             <button type="button" className="w-full text-left" onClick={() => onSelect(r)} aria-label={`Ver no mapa: posição ${i + 1}, protocolo ${r.protocol}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-bold text-muted">#{i + 1}</span>
-                <CategoryBadge id={r.category} size="sm" />
+                <CategoryBadge id={r.category} />
                 <StatusBadge status={r.status} />
                 {hot && <span className="rounded-full bg-danger px-2 py-0.5 text-sm font-semibold text-white">🔥 Em alta</span>}
                 {r.status === 'resolvido' && isContested(r) && (
