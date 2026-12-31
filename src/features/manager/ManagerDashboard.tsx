@@ -37,6 +37,9 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
   const filtered = useMemo(() => sortByPriority(applyManagerFilter(reports, debFilter)), [reports, debFilter]);
   const areas = useMemo(() => criticalAreas(filtered), [filtered]);
   // Graficos, bairros e historico consideram todas as situacoes (o filtro de situacao fica so no mapa)
+  // Objeto vem dos dados fixos do municipio, entao a referencia e estavel entre renders
+  const area =
+    filter.neighborhood === 'todos' ? null : (getMunicipality(filter.municipalityId)?.neighborhoods.find((n) => n.name === filter.neighborhood) ?? null);
   const allStatuses = useMemo(() => applyManagerFilter(reports, { ...debFilter, status: 'todos' }), [reports, debFilter]);
   const stats = useMemo(
     () => ({
@@ -119,7 +122,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
           items={[
             { value: 'mapa', label: 'Mapa e fila', shortLabel: 'Mapa', icon: 'map' },
             { value: 'graficos', label: 'Gráficos', icon: 'bar_chart' },
-            { value: 'lugares', label: 'Bairros e ruas', shortLabel: 'Bairros', icon: 'location_city' },
+            { value: 'lugares', label: 'Bairros', icon: 'location_city' },
             { value: 'historico', label: 'Histórico', icon: 'history' },
           ]}
         >
@@ -142,7 +145,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
             />
           </div>
           <div className="relative flex-1">
-            <ManagerMap reports={filtered} mode={mode} focus={selected} onSelect={setSelected} />
+            <ManagerMap reports={filtered} mode={mode} focus={selected} area={area} onSelect={setSelected} />
             {loading && (
               <div className="absolute top-3 left-3 z-[400] rounded-full bg-surface-container-high pr-4 shadow-elevation-2">
                 <LoadingIndicator inline label="Carregando…" />

@@ -48,7 +48,6 @@ import barChartSvg from '@material-symbols/svg-400/rounded/bar_chart.svg?raw';
 import historySvg from '@material-symbols/svg-400/rounded/history.svg?raw';
 import locationCitySvg from '@material-symbols/svg-400/rounded/location_city.svg?raw';
 import tableViewSvg from '@material-symbols/svg-400/rounded/table_view.svg?raw';
-import signpostSvg from '@material-symbols/svg-400/rounded/signpost.svg?raw';
 import timerSvg from '@material-symbols/svg-400/rounded/timer.svg?raw';
 
 function pathOf(svg: string): string {
@@ -106,7 +105,6 @@ export const ICONS = {
   history: pathOf(historySvg),
   location_city: pathOf(locationCitySvg),
   table_view: pathOf(tableViewSvg),
-  signpost: pathOf(signpostSvg),
   timer: pathOf(timerSvg),
 } as const;
 
