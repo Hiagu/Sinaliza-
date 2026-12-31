@@ -1,0 +1,22 @@
+# Dependencias e build
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Variaveis de ambiente (NUNCA commitar)
+.env
+.env.local
+.env.*
+!.env.example
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# Editores e ferramentas locais
+.vscode/
+.idea/
+.claude/
