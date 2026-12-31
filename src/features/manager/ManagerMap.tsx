@@ -11,23 +11,29 @@ import type { Report } from '../../types';
 
 export type MapMode = 'calor' | 'prioridade';
 
+/** Gradiente do mapa de calor (mesmo da legenda). */
+export const HEAT_GRADIENT: Record<number, string> = { 0.4: '#2563eb', 0.6: '#06b6d4', 0.7: '#84cc16', 0.8: '#facc15', 1: '#dc2626' };
+export const HEAT_LEGEND_CSS = `linear-gradient(to right, ${Object.values(HEAT_GRADIENT).join(', ')})`;
+
 /** RNF01: limite de pontos renderizados por viewport no mapa de calor. */
 const MAX_HEAT_POINTS = 2000;
 
-function tierColor(score: number): string {
-  if (score >= 150) return '#b3261e';
-  if (score >= 60) return '#8a5300';
-  return '#0b57d0';
+/** Faixas de prioridade com tokens do tema (alta = error, media = ambar, baixa = primary). */
+function tier(score: number): { bg: string; fg: string } {
+  if (score >= 150) return { bg: 'var(--md-sys-color-error)', fg: 'var(--md-sys-color-on-error)' };
+  if (score >= 60) return { bg: 'var(--md-cat-iluminacao)', fg: 'var(--md-cat-iluminacao-on)' };
+  return { bg: 'var(--md-sys-color-primary)', fg: 'var(--md-sys-color-on-primary)' };
 }
 
 /** Pino com icone da categoria + numero do score (nunca so cor). */
 function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
   const c = getCategory(r.category);
+  const t = tier(score);
   return L.divIcon({
     className: '',
-    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${tierColor(score)};--pin-on:#fff">${iconSvg(c.icon, 22)}</div><div style="position:absolute;top:-10px;left:26px;background:#fff;color:#1f1f1f;border-radius:9999px;padding:0 6px;font:700 12px/18px system-ui;box-shadow:0 1px 3px rgb(0 0 0/.3)">${score}</div>`,
-    iconSize: [40, 40],
-    iconAnchor: [20, 40],
+    html: `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${t.bg};--pin-on:${t.fg}">${iconSvg(c.icon, 22)}</div><div class="snz-score">${score}</div>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 44],
   });
 }
 
@@ -73,7 +79,7 @@ export function ManagerMap({
           .filter((r) => bounds.contains([r.lat, r.lng]))
           .slice(0, MAX_HEAT_POINTS)
           .map((r) => [r.lat, r.lng, heatIntensity(r)] as L.LatLngTuple);
-        layerRef.current = new HeatLayer(points, { radius: 28, blur: 20, max: 1, minOpacity: 0.3 }) as unknown as L.Layer;
+        layerRef.current = new HeatLayer(points, { radius: 28, blur: 20, max: 1, minOpacity: 0.3, gradient: HEAT_GRADIENT }) as unknown as L.Layer;
       } else {
         const group = L.layerGroup();
         for (const r of reports) {

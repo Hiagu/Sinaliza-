@@ -1,4 +1,7 @@
-import { CategoryBadge, formatDate, StatusBadge } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
+import { Button } from '../../components/m3/Button';
+import { formatDate } from '../../lib/format';
 import { isHot } from '../../lib/managerFilters';
 import { isContested, priorityScore } from '../../lib/score';
 import type { Report } from '../../types';
@@ -20,55 +23,84 @@ export function PriorityQueue({
   onReopen: (r: Report) => void;
 }) {
   const now = new Date();
-  if (!reports.length) return <p className="p-4 text-muted">Nenhum relato com estes filtros.</p>;
+  if (!reports.length)
+    return (
+      <p className="flex items-center gap-3 p-4 type-body-large text-on-surface-variant">
+        <Icon name="search" />
+        Nenhum relato com estes filtros.
+      </p>
+    );
 
   return (
     <ol className="space-y-3" aria-label="Fila de prioridade">
       {reports.map((r, i) => {
         const s = priorityScore(r, now);
         const hot = isHot(r, now);
+        const selected = selectedId === r.id;
         return (
           <li
             key={r.id}
-            className={`rounded-3xl border p-4 transition ${selectedId === r.id ? 'border-primary bg-primary-container/40' : 'border-outline/30 bg-surface'}`}
+            className={`rounded-corner-lg p-4 transition-colors duration-200 ease-effects ${
+              selected ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container-low'
+            }`}
           >
-            <button type="button" className="w-full text-left" onClick={() => onSelect(r)} aria-label={`Ver no mapa: posição ${i + 1}, protocolo ${r.protocol}`}>
+            <button
+              type="button"
+              className="state-layer -m-2 block w-[calc(100%+1rem)] rounded-corner-md p-2 text-left"
+              onClick={() => onSelect(r)}
+              aria-label={`Ver no mapa: posição ${i + 1}, protocolo ${r.protocol}`}
+            >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-bold text-muted">#{i + 1}</span>
+                <span className="grid h-8 min-w-8 place-items-center rounded-corner-sm bg-surface-container-highest px-2 type-title-medium-emphasized">
+                  {i + 1}
+                </span>
                 <CategoryBadge id={r.category} />
                 <StatusBadge status={r.status} />
-                {hot && <span className="rounded-full bg-danger px-2 py-0.5 text-sm font-semibold text-white">🔥 Em alta</span>}
+                {hot && (
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-corner-sm bg-error pr-3 pl-2 type-title-medium text-on-error">
+                    <Icon name="local_fire_department" size={18} />
+                    Em alta
+                  </span>
+                )}
                 {r.status === 'resolvido' && isContested(r) && (
-                  <span className="rounded-full bg-[#fff4e0] px-2 py-0.5 text-sm font-semibold text-warning">⚠️ Contestado</span>
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-corner-sm bg-error-container pr-3 pl-2 type-title-medium text-on-error-container">
+                    <Icon name="warning" size={18} />
+                    Contestado
+                  </span>
                 )}
               </div>
-              <p className="mt-2 font-medium">
-                {r.neighborhood ?? 'Bairro não identificado'} · <span className="font-mono text-sm">{r.protocol}</span>
+              <p className="mt-3 type-title-medium-emphasized">
+                {r.neighborhood ?? 'Bairro não identificado'} · <span className="font-mono">{r.protocol}</span>
               </p>
-              <p className="text-sm text-muted">
-                👀 {r.confirmations} confirmação(ões) · última: {formatDate(r.lastConfirmationAt)} · aberto em {formatDate(r.createdAt)}
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 type-body-large text-on-surface-variant">
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon name="visibility" size={20} />
+                  {r.confirmations} {r.confirmations === 1 ? 'confirmação' : 'confirmações'}
+                </span>
+                <span>última {formatDate(r.lastConfirmationAt)}</span>
+                <span>aberto em {formatDate(r.createdAt)}</span>
               </p>
-              <p className="mt-2 rounded-2xl bg-surface-dim px-3 py-2 text-sm" title="Score = (confirmações × dias em aberto) + bônus dengue + peso de equidade">
-                <strong className="text-base">Prioridade {s.total}</strong> = ({s.confirmations} conf. × {s.daysOpen} dias)
+              <p className="mt-3 rounded-corner-md bg-surface-container-highest px-3 py-2 type-body-large text-on-surface">
+                <strong className="type-body-large-emphasized">Prioridade {s.total}</strong> = ({s.confirmations} conf. × {s.daysOpen} dias)
                 {s.dengueBonus ? ` + ${s.dengueBonus} dengue` : ''}
                 {s.equityWeight ? ` + ${s.equityWeight} equidade` : ''}
               </p>
             </button>
             <div className="mt-3 flex flex-wrap gap-2">
               {r.status === 'recebido' && (
-                <button type="button" onClick={() => onAnalyze(r)} className="min-h-12 rounded-full bg-primary-container px-4 font-semibold text-primary-dark">
-                  🔎 Em análise
-                </button>
+                <Button variant="tonal" icon="manage_search" onClick={() => onAnalyze(r)}>
+                  Em análise
+                </Button>
               )}
               {r.status !== 'resolvido' && (
-                <button type="button" onClick={() => onResolve(r)} className="min-h-12 rounded-full bg-success px-4 font-semibold text-white">
-                  ✅ Resolver
-                </button>
+                <Button icon="task_alt" onClick={() => onResolve(r)}>
+                  Resolver
+                </Button>
               )}
               {r.status === 'resolvido' && (
-                <button type="button" onClick={() => onReopen(r)} className="min-h-12 rounded-full bg-primary-container px-4 font-semibold text-primary-dark">
-                  ↩️ Reabrir
-                </button>
+                <Button variant="outlined" icon="undo" onClick={() => onReopen(r)}>
+                  Reabrir
+                </Button>
               )}
             </div>
           </li>

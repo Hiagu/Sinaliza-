@@ -1,5 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Chip, Spinner } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { Button } from '../../components/m3/Button';
+import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
+import { Card } from '../../components/m3/Card';
+import { LoadingIndicator } from '../../components/m3/Progress';
+import type { IconName } from '../../lib/icons';
 import { api, type ManagerSession } from '../../lib/api';
 import { useDebounced, useReports } from '../../lib/hooks';
 import { applyManagerFilter, criticalAreas, DEFAULT_FILTER, type ManagerFilter } from '../../lib/managerFilters';
@@ -7,7 +12,7 @@ import { getMunicipality } from '../../lib/municipalities';
 import { isContested, sortByPriority } from '../../lib/score';
 import type { Report } from '../../types';
 import { ManagerFilters } from './ManagerFilters';
-import { ManagerMap, type MapMode } from './ManagerMap';
+import { HEAT_LEGEND_CSS, ManagerMap, type MapMode } from './ManagerMap';
 import { PriorityQueue } from './PriorityQueue';
 import { ResolveDialog } from './ResolveDialog';
 
@@ -43,76 +48,108 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
     }
   }
 
+  // Mesmas cores dos rotulos de situacao (consistencia — Nielsen #4)
+  const summary: { label: string; value: number; icon: IconName; bg: string; fg: string }[] = [
+    { label: 'Recebidos', value: stats.recebido, icon: 'inbox', bg: 'var(--md-sys-color-surface-container-highest)', fg: 'var(--md-sys-color-on-surface)' },
+    { label: 'Em análise', value: stats.em_analise, icon: 'manage_search', bg: 'var(--md-cat-iluminacao-container)', fg: 'var(--md-cat-iluminacao-on-container)' },
+    { label: 'Resolvidos', value: stats.resolvido, icon: 'task_alt', bg: 'var(--md-cat-lixo-container)', fg: 'var(--md-cat-lixo-on-container)' },
+    { label: 'Contestados', value: stats.contestado, icon: 'warning', bg: 'var(--md-sys-color-error-container)', fg: 'var(--md-sys-color-on-error-container)' },
+  ];
+
   return (
-    <div className="flex min-h-dvh flex-col bg-surface-dim">
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-surface px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" className="size-8" />
-          <h1 className="text-xl font-bold">Sinaliza · Gestão</h1>
-          {api.mode === 'demo' && <span className="rounded-full bg-[#fff4e0] px-2 py-0.5 text-sm font-semibold text-warning">Demonstração</span>}
+    <div className="flex min-h-dvh flex-col bg-surface-container">
+      <header className="flex flex-wrap items-center justify-between gap-3 bg-surface-container px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">
+        <div className="flex h-14 items-center gap-3">
+          <img src="/favicon.svg" alt="" className="size-9" />
+          <h1 className="type-title-large-emphasized">Sinaliza · Gestão</h1>
+          {api.mode === 'demo' && (
+            <span className="inline-flex h-8 items-center rounded-corner-sm bg-secondary-container px-3 type-title-medium text-on-secondary-container">Demonstração</span>
+          )}
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden text-sm text-muted sm:inline">{session.email}</span>
-          <button type="button" onClick={() => void api.signOut()} className="min-h-12 rounded-full px-4 font-medium text-primary hover:bg-primary-container">
+          <span className="hidden type-body-large text-on-surface-variant sm:inline">{session.email}</span>
+          <Button variant="text" icon="logout" onClick={() => void api.signOut()}>
             Sair
-          </button>
+          </Button>
         </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-2 px-4 pt-3 sm:grid-cols-4" aria-label="Resumo">
-        {[
-          ['📥 Recebidos', stats.recebido],
-          ['🔎 Em análise', stats.em_analise],
-          ['✅ Resolvidos', stats.resolvido],
-          ['⚠️ Contestados', stats.contestado],
-        ].map(([label, n]) => (
-          <div key={label} className="rounded-2xl bg-surface p-3">
-            <p className="text-sm text-muted">{label}</p>
-            <p className="text-2xl font-bold">{n}</p>
+      <section className="grid grid-cols-2 gap-3 px-4 pt-2 sm:grid-cols-4" aria-label="Resumo">
+        {summary.map((s) => (
+          <div key={s.label} className="flex items-center gap-3 rounded-corner-lg p-4" style={{ background: s.bg, color: s.fg }}>
+            <Icon name={s.icon} size={28} />
+            <div>
+              <p className="type-headline-medium-emphasized leading-none">{s.value}</p>
+              <p className="type-body-large">{s.label}</p>
+            </div>
           </div>
         ))}
       </section>
 
-      <div className="px-4 py-3">
+      <Card variant="filled" className="mx-4 mt-3 bg-surface p-4">
         <ManagerFilters value={filter} onChange={setFilter} />
-      </div>
+      </Card>
 
       {(error || actionError) && (
-        <p role="alert" className="mx-4 mb-3 rounded-2xl bg-danger/10 p-3 font-medium text-danger">{error ?? actionError}</p>
+        <p role="alert" className="mx-4 mt-3 flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
+          <Icon name="error" />
+          {error ?? actionError}
+        </p>
       )}
 
-      <div className="grid flex-1 gap-3 px-4 pb-4 lg:grid-cols-[1fr_440px]">
-        <section className="relative flex min-h-[55vh] flex-col overflow-hidden rounded-3xl bg-surface" aria-label="Mapa">
-          <div className="flex gap-2 p-3" role="group" aria-label="Modo do mapa">
-            <Chip selected={mode === 'calor'} onClick={() => setMode('calor')}>🌡️ Mapa de calor</Chip>
-            <Chip selected={mode === 'prioridade'} onClick={() => setMode('prioridade')}>📍 Pinos por prioridade</Chip>
+      <div className="grid flex-1 gap-3 p-4 lg:grid-cols-[1fr_460px]">
+        <section className="relative flex min-h-[60vh] flex-col overflow-hidden rounded-corner-xl bg-surface" aria-label="Mapa">
+          <div className="max-w-md p-3">
+            <ConnectedButtonGroup<MapMode>
+              label="Modo do mapa"
+              value={mode}
+              onChange={setMode}
+              options={[
+                { value: 'calor', label: 'Mapa de calor', icon: 'thermostat' },
+                { value: 'prioridade', label: 'Prioridade', icon: 'layers' },
+              ]}
+            />
           </div>
           <div className="relative flex-1">
             <ManagerMap reports={filtered} mode={mode} focus={selected} onSelect={setSelected} />
-            {loading && <div className="absolute inset-x-0 top-2 z-[400] mx-auto w-fit rounded-full bg-surface shadow"><Spinner /></div>}
+            {loading && (
+              <div className="absolute top-3 left-3 z-[400] rounded-full bg-surface-container-high pr-4 shadow-elevation-2">
+                <LoadingIndicator inline label="Carregando…" />
+              </div>
+            )}
           </div>
           {mode === 'calor' && (
-            <p className="px-3 py-2 text-sm text-muted">Intensidade ponderada pelas confirmações “Também vi isso”. Azul = pouco, vermelho = muito.</p>
+            <div className="flex items-center gap-3 px-4 py-3 type-body-large text-on-surface-variant">
+              <span>Menos</span>
+              <span className="h-2 w-32 rounded-full" style={{ background: HEAT_LEGEND_CSS }} aria-hidden="true" />
+              <span>Mais confirmações</span>
+            </div>
           )}
         </section>
 
-        <aside className="space-y-4 lg:max-h-[calc(100dvh-14rem)] lg:overflow-y-auto">
+        <aside className="space-y-3 lg:max-h-[calc(100dvh-16rem)] lg:overflow-y-auto">
           {areas.length > 0 && (
-            <section className="rounded-3xl bg-surface p-4" aria-labelledby="areas">
-              <h2 id="areas" className="mb-2 font-bold">Áreas críticas</h2>
-              <ol className="space-y-1">
+            <section className="rounded-corner-xl bg-surface p-4" aria-labelledby="areas">
+              <h2 id="areas" className="mb-2 flex items-center gap-2 type-title-large-emphasized">
+                <Icon name="local_fire_department" className="text-error" />
+                Áreas críticas
+              </h2>
+              <ol>
                 {areas.map((a) => (
                   <li key={`${a.municipalityId}-${a.neighborhood}`}>
                     <button
                       type="button"
-                      className="flex min-h-12 w-full items-center justify-between rounded-2xl px-3 text-left hover:bg-surface-dim"
+                      className="state-layer flex min-h-14 w-full items-center justify-between gap-3 rounded-corner-md px-3 text-left"
                       onClick={() => setFilter({ ...filter, municipalityId: a.municipalityId, neighborhood: a.neighborhood })}
                     >
                       <span>
-                        <strong>{a.neighborhood}</strong>{' '}
-                        <span className="text-sm text-muted">{getMunicipality(a.municipalityId)?.name}</span>
+                        <span className="block type-title-medium-emphasized">{a.neighborhood}</span>
+                        <span className="type-body-large text-on-surface-variant">{getMunicipality(a.municipalityId)?.name}</span>
                       </span>
-                      <span className="text-sm">{a.open} abertos · score {a.score}</span>
+                      <span className="text-right type-body-large">
+                        {a.open} abertos
+                        <span className="block text-on-surface-variant">score {a.score}</span>
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -120,8 +157,10 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
             </section>
           )}
 
-          <section className="rounded-3xl bg-surface p-4" aria-labelledby="fila">
-            <h2 id="fila" className="mb-3 font-bold">Fila de prioridade ({filtered.length})</h2>
+          <section className="rounded-corner-xl bg-surface p-4" aria-labelledby="fila">
+            <h2 id="fila" className="mb-3 type-title-large-emphasized">
+              Fila de prioridade ({filtered.length})
+            </h2>
             <PriorityQueue
               reports={filtered}
               selectedId={selected?.id ?? null}
