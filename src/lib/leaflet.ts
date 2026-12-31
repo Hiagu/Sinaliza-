@@ -5,9 +5,9 @@ import { iconSvg } from './icons';
 
 export const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 
-export function createBaseMap(el: HTMLElement, center: L.LatLngExpression, zoom = 13): L.Map {
+export function createBaseMap(el: HTMLElement, center: L.LatLngExpression, zoom = 13, zoomPosition: L.ControlPosition = 'bottomright'): L.Map {
   const map = L.map(el, { center, zoom, zoomControl: false, attributionControl: true });
-  L.control.zoom({ position: 'bottomright', zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(map);
+  L.control.zoom({ position: zoomPosition, zoomInTitle: 'Aproximar', zoomOutTitle: 'Afastar' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: OSM_ATTRIBUTION,

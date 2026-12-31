@@ -2,8 +2,16 @@ import { MarkerClusterGroup } from 'leaflet.markercluster';
 import * as L from 'leaflet';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BottomSheet, Button, CategoryBadge, Chip, formatDate, Spinner, StatusBadge } from '../../components/ui';
+import { Icon } from '../../components/Icon';
+import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
+import { BottomSheet } from '../../components/m3/BottomSheet';
+import { Button } from '../../components/m3/Button';
+import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
+import { FilterChip } from '../../components/m3/Chip';
+import { ExtendedFab } from '../../components/m3/Fab';
+import { LoadingIndicator } from '../../components/m3/Progress';
 import { CATEGORIES, getCategory } from '../../lib/categories';
+import { formatDate } from '../../lib/format';
 import { useDebounced, usePendingCount, useReports } from '../../lib/hooks';
 import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
@@ -12,6 +20,12 @@ import type { CategoryId, Report } from '../../types';
 import { SupportButton } from './SupportButton';
 
 type StatusFilter = 'abertos' | 'resolvidos' | 'todos';
+
+const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: 'abertos', label: 'Abertos' },
+  { value: 'resolvidos', label: 'Resolvidos' },
+  { value: 'todos', label: 'Todos' },
+];
 
 /** Tela inicial do cidadao: mapa publico simples (RF09). */
 export default function PublicMap() {
@@ -45,13 +59,13 @@ export default function PublicMap() {
 
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
-    const map = createBaseMap(mapEl.current, [MUNICIPALITIES[0].center.lat, MUNICIPALITIES[0].center.lng], 12);
+    const map = createBaseMap(mapEl.current, [MUNICIPALITIES[0].center.lat, MUNICIPALITIES[0].center.lng], 12, 'topright');
     const cluster = new MarkerClusterGroup({
       showCoverageOnHover: false,
       maxClusterRadius: 50,
       iconCreateFunction: (c) => {
         const n = c.getChildCount();
-        const size = n < 10 ? 40 : n < 50 ? 48 : 56;
+        const size = n < 10 ? 44 : n < 50 ? 52 : 60;
         return L.divIcon({
           html: `<div class="snz-cluster" style="width:${size}px;height:${size}px">${n}</div>`,
           className: '',
@@ -92,7 +106,7 @@ export default function PublicMap() {
     e.preventDefault();
     const p = normalizeProtocol(query);
     if (!p) {
-      setQueryError('Protocolo inválido. Ex.: SNZ-7K3M-Q9PA');
+      setQueryError('Protocolo inválido. Exemplo: SNZ-7K3M-Q9PA');
       return;
     }
     setQueryError(null);
@@ -100,73 +114,99 @@ export default function PublicMap() {
   }
 
   return (
-    <div className="flex h-dvh flex-col">
-      <header className="z-[500] space-y-3 bg-surface px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h1 className="flex items-center gap-2 text-xl font-bold text-primary">
-            <img src="/favicon.svg" alt="" className="size-8" /> Sinaliza
-          </h1>
-          <Link to="/gestor" className="inline-flex min-h-12 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface-dim">
-            Área do gestor
+    <div className="flex h-dvh flex-col bg-surface">
+      <header className="z-[500] space-y-3 bg-surface px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3">
+        <div className="flex h-14 items-center gap-3">
+          <img src="/favicon.svg" alt="" className="size-9" />
+          <h1 className="flex-1 type-title-large-emphasized text-on-surface">Sinaliza</h1>
+          <Link
+            to="/gestor"
+            className="state-layer inline-flex h-12 items-center gap-2 rounded-full px-3 type-title-medium text-on-surface-variant"
+          >
+            <Icon name="shield" size={20} />
+            Gestor
           </Link>
         </div>
-        <form onSubmit={search} role="search" className="flex gap-2">
-          <label htmlFor="protocolo" className="sr-only">Buscar por protocolo</label>
-          <input
-            id="protocolo"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Acompanhar protocolo (SNZ-…)"
-            autoCapitalize="characters"
-            className="min-h-12 flex-1 rounded-full border border-outline/50 bg-surface-dim px-4 text-base"
-            aria-invalid={!!queryError}
-            aria-describedby={queryError ? 'protocolo-erro' : undefined}
-          />
-          <Button type="submit" variant="secondary" aria-label="Buscar protocolo">🔎</Button>
+
+        {/* Barra de busca M3: 56dp, canto total, surface-container-high */}
+        <form onSubmit={search} role="search">
+          <div className="flex h-14 items-center gap-1 rounded-full bg-surface-container-high pr-1 pl-4 focus-within:outline-3 focus-within:outline-primary">
+            <Icon name="search" className="text-on-surface-variant" />
+            <label htmlFor="protocolo" className="sr-only">
+              Acompanhar protocolo
+            </label>
+            <input
+              id="protocolo"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Acompanhar protocolo SNZ-…"
+              autoCapitalize="characters"
+              autoComplete="off"
+              className="h-full min-w-0 flex-1 bg-transparent px-2 type-body-large text-on-surface placeholder:text-on-surface-variant focus:outline-none"
+              aria-invalid={!!queryError}
+              aria-describedby={queryError ? 'protocolo-erro' : undefined}
+            />
+            <Button type="submit" variant="text" size="s">
+              Buscar
+            </Button>
+          </div>
+          {queryError && (
+            <p id="protocolo-erro" role="alert" className="mt-1 px-4 type-body-large text-error">
+              {queryError}
+            </p>
+          )}
         </form>
-        {queryError && <p id="protocolo-erro" role="alert" className="text-sm text-danger">{queryError}</p>}
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtrar por categoria">
-          <Chip selected={category === null} onClick={() => setCategory(null)}>Todos</Chip>
+
+        <ConnectedButtonGroup label="Situação dos relatos" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
+
+        <div role="group" aria-label="Filtrar por categoria (toque de novo para mostrar todas)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2">
           {CATEGORIES.map((c) => (
-            <Chip key={c.id} selected={category === c.id} color={c.color} onClick={() => setCategory(category === c.id ? null : c.id)}>
-              <span aria-hidden="true">{c.icon}</span> {c.label}
-            </Chip>
-          ))}
-        </div>
-        <div className="flex gap-2" aria-label="Filtrar por situação">
-          {(['abertos', 'resolvidos', 'todos'] as StatusFilter[]).map((s) => (
-            <Chip key={s} selected={statusFilter === s} onClick={() => setStatusFilter(s)}>
-              {s === 'abertos' ? 'Abertos' : s === 'resolvidos' ? 'Resolvidos' : 'Todos'}
-            </Chip>
+            <FilterChip key={c.id} icon={c.icon} selected={category === c.id} onClick={() => setCategory(category === c.id ? null : c.id)}>
+              {c.label}
+            </FilterChip>
           ))}
         </div>
       </header>
 
-      <main className="relative flex-1">
+      <main className="relative flex-1 overflow-hidden rounded-t-corner-xl">
         <div ref={mapEl} className="absolute inset-0" aria-label="Mapa de relatos" role="region" />
-        {loading && <div className="absolute inset-x-0 top-2 z-[400] mx-auto w-fit rounded-full bg-surface shadow"><Spinner /></div>}
-        {error && (
-          <div role="alert" className="absolute inset-x-4 top-4 z-[400] rounded-2xl bg-surface p-4 shadow">
-            Não foi possível carregar o mapa. <button className="font-semibold text-primary underline" onClick={() => void refresh()}>Tentar de novo</button>
-          </div>
-        )}
-        {pending > 0 && (
-          <div role="status" className="absolute inset-x-4 top-4 z-[400] rounded-2xl bg-[#fff4e0] p-3 text-sm font-medium text-warning shadow">
-            📶 {pending} relato(s) salvo(s) no aparelho. Serão enviados quando a internet voltar.
-          </div>
-        )}
-      </main>
 
-      {/* Zona do polegar: acao principal fixa embaixo */}
-      <div className="z-[500] bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-2px_8px_rgb(0_0_0/0.08)]">
-        <Button className="w-full text-lg" onClick={() => navigate('/reportar')}>
-          <span aria-hidden="true">＋</span> Reportar problema
-        </Button>
-      </div>
+        <div className="pointer-events-none absolute inset-x-3 top-3 z-[400] flex flex-col items-start gap-2">
+          {loading && (
+            <div className="pointer-events-auto rounded-full bg-surface-container-high pr-4 shadow-elevation-2">
+              <LoadingIndicator inline label="Carregando relatos…" />
+            </div>
+          )}
+          {error && (
+            <div role="alert" className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-corner-lg bg-error-container p-3 pl-4 text-on-error-container shadow-elevation-2">
+              <Icon name="error" />
+              <p className="flex-1 type-body-large">Não foi possível carregar o mapa.</p>
+              <Button variant="text" onClick={() => void refresh()}>
+                Tentar de novo
+              </Button>
+            </div>
+          )}
+          {pending > 0 && (
+            <div role="status" className="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-corner-lg bg-tertiary-container p-4 text-on-tertiary-container shadow-elevation-2">
+              <Icon name="cloud_upload" />
+              <p className="type-body-large">
+                {pending === 1 ? '1 relato guardado no aparelho.' : `${pending} relatos guardados no aparelho.`} Vamos enviar quando a internet voltar.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Acao principal na zona do polegar (Lei de Fitts) */}
+        <div className="absolute right-4 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[450]">
+          <ExtendedFab icon="add" size="medium" onClick={() => navigate('/reportar')}>
+            Reportar problema
+          </ExtendedFab>
+        </div>
+      </main>
 
       <BottomSheet open={!!selected} onClose={() => setSelected(null)} title="Relato no mapa">
         {selected && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
               <CategoryBadge id={selected.category} />
               <StatusBadge status={selected.status} />
@@ -175,18 +215,28 @@ export default function PublicMap() {
               <img
                 src={selected.photoNearUrl ?? selected.photoFarUrl ?? ''}
                 alt={`Foto do problema: ${getCategory(selected.category).label}`}
-                className="aspect-video w-full rounded-2xl object-cover"
+                className="aspect-video w-full rounded-corner-lg object-cover"
                 loading="lazy"
               />
             )}
-            <p className="text-muted">
-              {selected.neighborhood ? `Bairro ${selected.neighborhood} · ` : ''}desde {formatDate(selected.createdAt)}
-            </p>
-            <p className="font-medium">
-              👀 {selected.confirmations} {selected.confirmations === 1 ? 'pessoa também viu' : 'pessoas também viram'}
-            </p>
+            <ul className="space-y-2 type-body-large">
+              <li className="flex items-center gap-3 text-on-surface-variant">
+                <Icon name="location_on" />
+                {selected.neighborhood ? `Bairro ${selected.neighborhood}` : 'Bairro não informado'}
+              </li>
+              <li className="flex items-center gap-3 text-on-surface-variant">
+                <Icon name="schedule" />
+                Aberto em {formatDate(selected.createdAt)}
+              </li>
+              <li className="flex items-center gap-3">
+                <Icon name="visibility" className="text-primary" />
+                <span className="type-body-large-emphasized">
+                  {selected.confirmations} {selected.confirmations === 1 ? 'pessoa também viu' : 'pessoas também viram'}
+                </span>
+              </li>
+            </ul>
             <SupportButton report={selected} onDone={() => void refresh()} />
-            <Button variant="ghost" className="w-full" onClick={() => navigate(`/protocolo/${selected.protocol}`)}>
+            <Button variant="outlined" size="m" fullWidth trailingIcon="chevron_right" onClick={() => navigate(`/protocolo/${selected.protocol}`)}>
               Ver acompanhamento
             </Button>
           </div>
