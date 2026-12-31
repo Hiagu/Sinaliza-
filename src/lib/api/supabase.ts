@@ -14,9 +14,9 @@ interface ReportRow {
   municipality_id: string;
   neighborhood: string | null;
   description: string;
-  photo_far_url: string | null;
-  photo_near_url: string | null;
-  resolved_photo_url: string | null;
+  photo_far_path: string | null;
+  photo_near_path: string | null;
+  resolved_photo_path: string | null;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
@@ -28,9 +28,12 @@ interface ReportRow {
 }
 
 const LIST_COLUMNS =
-  'id,protocol,category,status,lat,lng,municipality_id,neighborhood,description,photo_far_url,photo_near_url,resolved_photo_url,created_at,updated_at,resolved_at,confirmations,last_confirmation_at,validations_ok,validations_reopen';
+  'id,protocol,category,status,lat,lng,municipality_id,neighborhood,description,photo_far_path,photo_near_path,resolved_photo_path,created_at,updated_at,resolved_at,confirmations,last_confirmation_at,validations_ok,validations_reopen';
 
-function toReport(row: ReportRow): Report {
+/** URL publica montada no cliente a partir do caminho validado no banco (nunca URL livre). */
+type PathToUrl = (path: string | null) => string | null;
+
+function toReport(row: ReportRow, toUrl: PathToUrl): Report {
   const history: StatusEvent[] = (row.status_events ?? [])
     .map((e) => ({ status: e.status, at: e.created_at, note: e.note ?? undefined }))
     .sort((a, b) => a.at.localeCompare(b.at));
@@ -44,9 +47,9 @@ function toReport(row: ReportRow): Report {
     municipalityId: row.municipality_id,
     neighborhood: row.neighborhood,
     description: row.description,
-    photoFarUrl: row.photo_far_url,
-    photoNearUrl: row.photo_near_url,
-    resolvedPhotoUrl: row.resolved_photo_url,
+    photoFarUrl: toUrl(row.photo_far_path),
+    photoNearUrl: toUrl(row.photo_near_path),
+    resolvedPhotoUrl: toUrl(row.resolved_photo_path),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     resolvedAt: row.resolved_at,
@@ -75,9 +78,14 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     auth: { persistSession: true, autoRefreshToken: true },
   });
 
+  const toUrl: PathToUrl = (path) => (path ? sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl : null);
+  const map = (row: ReportRow) => toReport(row, toUrl);
+
+  /** Envia a foto e retorna o caminho. Reenvio da fila offline: arquivo ja existente conta como sucesso. */
   async function upload(path: string, blob: Blob): Promise<string> {
-    check(await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false }));
-    return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
+    if (error && !/already exists|duplicate/i.test(error.message)) check({ data: null, error });
+    return path;
   }
 
   return {
@@ -86,7 +94,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const rows = check(
         await sb.from('reports').select(LIST_COLUMNS).order('created_at', { ascending: false }).limit(2000),
       ) as ReportRow[];
-      return rows.map(toReport);
+      return rows.map(map);
     },
     async getByProtocol(protocol) {
       const row = check(
@@ -96,13 +104,13 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
           .eq('protocol', protocol)
           .maybeSingle(),
       ) as ReportRow | null;
-      return row ? toReport(row) : null;
+      return row ? map(row) : null;
     },
     async findNearby(lat, lng, category) {
       const rows = check(
         await sb.rpc('nearby_open_reports', { p_lat: lat, p_lng: lng, p_category: category, p_radius_m: 30 }),
       ) as ReportRow[];
-      return rows.map(toReport);
+      return rows.map(map);
     },
     async createReport(d: ReportDraft) {
       try {
@@ -120,14 +128,14 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
               municipality_id: d.municipalityId,
               neighborhood: d.neighborhood,
               description: d.description,
-              photo_far_url: photoFar,
-              photo_near_url: photoNear,
+              photo_far_path: photoFar,
+              photo_near_path: photoNear,
               created_at: d.createdAt,
             })
             .select(LIST_COLUMNS)
             .single(),
         ) as ReportRow;
-        return toReport(row);
+        return map(row);
       } catch (err) {
         if (isNetworkFailure(err)) throw new OfflineError();
         throw err;
@@ -159,16 +167,16 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       await sb.auth.signOut();
     },
     async updateStatus(id, status, resolvedPhoto, note) {
-      let resolvedPhotoUrl: string | null = null;
+      let resolvedPhotoPath: string | null = null;
       if (status === 'resolvido') {
         if (!resolvedPhoto) throw new Error('Foto do local corrigido é obrigatória');
-        resolvedPhotoUrl = await upload(`resolutions/${id}/${Date.now()}.${extFor(resolvedPhoto)}`, resolvedPhoto);
+        resolvedPhotoPath = await upload(`resolutions/${id}/${Date.now()}.${extFor(resolvedPhoto)}`, resolvedPhoto);
       }
       // A RLS rejeita a atualizacao se o usuario nao estiver na tabela `managers`.
       check(
         await sb
           .from('reports')
-          .update({ status, resolved_photo_url: resolvedPhotoUrl, status_note: note ?? null })
+          .update({ status, resolved_photo_path: resolvedPhotoPath, status_note: note ?? null })
           .eq('id', id)
           .select('id')
           .single(),
