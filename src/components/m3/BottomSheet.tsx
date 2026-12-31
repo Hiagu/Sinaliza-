@@ -21,6 +21,8 @@ export function BottomSheet({ open, onClose, title, children }: { open: boolean;
     const sheet = ref.current;
     (sheet?.querySelector<HTMLElement>(FOCUSABLE) ?? sheet)?.focus();
     const onKey = (e: KeyboardEvent) => {
+      // Um dialogo aberto por cima (ex.: confirmacao) ja tratou a tecla
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         onCloseRef.current();

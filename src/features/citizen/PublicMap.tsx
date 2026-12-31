@@ -169,7 +169,7 @@ export default function PublicMap() {
               id="protocolo"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Acompanhar protocolo SNZ-…"
+              placeholder="Número do protocolo"
               autoCapitalize="characters"
               autoComplete="off"
               className="h-full min-w-0 flex-1 bg-transparent px-2 type-body-large text-on-surface placeholder:text-on-surface-variant focus:outline-none"
