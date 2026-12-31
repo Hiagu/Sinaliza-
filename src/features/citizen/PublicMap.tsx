@@ -195,7 +195,8 @@ export default function PublicMap() {
         </div>
       </header>
 
-      <main className="relative min-h-72 flex-1 overflow-hidden rounded-t-corner-xl">
+      {/* Margem maior a direita (lado do polegar): da para rolar a tela sem arrastar o mapa */}
+      <main className="relative mr-8 mb-[max(0.75rem,env(safe-area-inset-bottom))] ml-3 min-h-72 flex-1 overflow-hidden rounded-corner-xl">
         <div ref={mapEl} className="absolute inset-0" aria-label="Mapa de relatos" role="region" />
 
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[400] flex flex-col items-start gap-2">
@@ -224,7 +225,7 @@ export default function PublicMap() {
         </div>
 
         {/* Acao principal na zona do polegar (Lei de Fitts) */}
-        <div className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[450]">
+        <div className="absolute right-4 bottom-4 z-[450]">
           <ExtendedFab icon="add" onClick={() => navigate('/reportar')}>
             Reportar problema
           </ExtendedFab>
