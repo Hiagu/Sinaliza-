@@ -1,0 +1,66 @@
+import { useCallback, useEffect, useState } from 'react';
+import type { Report } from '../types';
+import { api } from './api';
+import { subscribeOutbox } from './outbox';
+
+export function useDebounced<T>(value: T, delay = 300): T {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return v;
+}
+
+export function useReports() {
+  const [reports, setReports] = useState<Report[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = useCallback(async () => {
+    try {
+      setReports(await api.listReports());
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Erro ao carregar relatos');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return { reports, loading, error, refresh, setReports };
+}
+
+export function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
+  return online;
+}
+
+export function usePendingCount(): number {
+  const [n, setN] = useState(0);
+  useEffect(() => subscribeOutbox(setN), []);
+  return n;
+}
+
+/** Marca local (por aparelho) para evitar apoio/validacao repetidos — sem identificar o cidadao. */
+export function useDeviceFlag(key: string): [boolean, () => void] {
+  const storageKey = `sinaliza:${key}`;
+  const [, force] = useState(0);
+  const flag = localStorage.getItem(storageKey) === '1';
+  const mark = useCallback(() => {
+    localStorage.setItem(storageKey, '1');
+    force((x) => x + 1);
+  }, [storageKey]);
+  return [flag, mark];
+}
