@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
 import { isOwnReport } from '../../lib/ownReports';
 import type { Report } from '../../types';
+import { friendlyError } from '../../lib/errors';
 
 /** "Tambem vi isso" — apoio em 1 toque (RF07). */
 export function SupportButton({ report, onDone, className = '' }: { report: Report; onDone?: () => void; className?: string }) {
@@ -31,7 +32,7 @@ export function SupportButton({ report, onDone, className = '' }: { report: Repo
       mark();
       onDone?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível registrar seu apoio');
+      setError(friendlyError(e, 'Não foi possível registrar seu apoio. Tente de novo.'));
     } finally {
       setBusy(false);
     }

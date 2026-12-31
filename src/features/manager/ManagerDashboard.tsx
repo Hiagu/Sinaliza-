@@ -19,6 +19,7 @@ import { HEAT_LEGEND_CSS, ManagerMap, type MapMode } from './ManagerMap';
 import { PlacesPanel } from './PlacesPanel';
 import { PriorityQueue } from './PriorityQueue';
 import { ResolveDialog } from './ResolveDialog';
+import { friendlyError } from '../../lib/errors';
 
 type Tab = 'mapa' | 'graficos' | 'lugares' | 'historico';
 
@@ -57,7 +58,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
       await api.updateStatus(r.id, status, null, status === 'recebido' ? 'Reaberto após contestação' : undefined);
       await refresh();
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : 'Não foi possível alterar o status');
+      setActionError(friendlyError(e, 'Não foi possível mudar a situação. Tente de novo.'));
     }
   }
 

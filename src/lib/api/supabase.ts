@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Report, ReportDraft, Status, StatusEvent } from '../../types';
 import { isNetworkFailure, OfflineError, type Api, type ManagerSession } from './types';
+import { AppError } from '../errors';
 
 const BUCKET = 'photos';
 
@@ -164,7 +165,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
     async signIn(email, password) {
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw new Error('E-mail ou senha inválidos');
+      if (error) throw new AppError('E-mail ou senha inválidos');
     },
     async signOut() {
       await sb.auth.signOut();
@@ -172,7 +173,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     async updateStatus(id, status, resolvedPhoto, note) {
       let resolvedPhotoPath: string | null = null;
       if (status === 'resolvido') {
-        if (!resolvedPhoto) throw new Error('Foto do local corrigido é obrigatória');
+        if (!resolvedPhoto) throw new AppError('Foto do local corrigido é obrigatória');
         resolvedPhotoPath = await upload(`resolutions/${id}/${Date.now()}.${extFor(resolvedPhoto)}`, resolvedPhoto);
       }
       // A RLS rejeita a atualizacao se o usuario nao estiver na tabela `managers`.

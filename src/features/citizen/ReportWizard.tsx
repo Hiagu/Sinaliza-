@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { CategoryBadge } from '../../components/m3/Badges';
 import { Button } from '../../components/m3/Button';
@@ -22,6 +22,7 @@ import { LocationStep, type LocationValue } from './LocationStep';
 import { PhotoCard } from './PhotoCard';
 import { SupportButton } from './SupportButton';
 import { VoiceButton } from './VoiceButton';
+import { friendlyError } from '../../lib/errors';
 
 const TOTAL = 4;
 const TITLES = ['Qual é o problema?', 'Tire ou escolha fotos', 'Onde fica?', 'Quer contar mais?'];
@@ -31,7 +32,12 @@ const MAX_DESCRIPTION = 500;
 export default function ReportWizard() {
   const navigate = useNavigate();
   const online = useOnline();
-  const [step, setStep] = useState(1);
+  const routerLocation = useLocation();
+  // O passo fica no historico do navegador: o voltar do celular volta um passo, sem perder o que foi preenchido
+  const step: number = (routerLocation.state as { step?: number } | null)?.step ?? 1;
+  const goTo = (n: number) => navigate('/reportar', { state: { step: n } });
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
   const [category, setCategory] = useState<CategoryId | null>(null);
   const [photoFar, setPhotoFar] = useState<Blob | null>(null);
   const [photoNear, setPhotoNear] = useState<Blob | null>(null);
@@ -53,6 +59,26 @@ export default function ReportWizard() {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [dirty]);
 
+  // Recarregou a pagina num passo adiantado: os dados se perderam, entao recomeca do passo 1
+  useEffect(() => {
+    if (step > 1 && !category) navigate('/reportar', { replace: true, state: null });
+  }, [step, category, navigate]);
+
+  // Depois de enviado, voltar nao reabre o formulario: leva ao mapa
+  const resultStep = useRef(step);
+  useEffect(() => {
+    if (result && step !== resultStep.current) navigate('/', { replace: true });
+  }, [result, step, navigate]);
+
+  // Leitor de tela: ao trocar de passo, o foco vai para o titulo novo (WCAG 2.4.3)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    titleRef.current?.focus();
+  }, [step, duplicates.length]);
+
   if (result) return <Confirmation protocol={result.protocol} queued={result.queued} />;
 
   function back() {
@@ -62,7 +88,7 @@ export default function ReportWizard() {
       if (photoFar || photoNear || location || description.trim()) setConfirmLeave(true);
       else navigate('/');
     }
-    else setStep(step - 1);
+    else navigate(-1);
   }
 
   // RF07: avisa sobre relatos parecidos por perto, sem bloquear o envio
@@ -80,7 +106,7 @@ export default function ReportWizard() {
     } finally {
       setChecking(false);
     }
-    setStep(4);
+    goTo(4);
   }
 
   async function submit() {
@@ -103,9 +129,10 @@ export default function ReportWizard() {
         createdAt: new Date().toISOString(),
       });
       markOwnReport(protocol);
+      resultStep.current = step;
       setResult({ protocol, queued: res.status === 'queued' });
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível enviar. Tente de novo.');
+      setError(friendlyError(e, 'Não foi possível enviar. Tente de novo.'));
     } finally {
       setSubmitting(false);
     }
@@ -118,6 +145,7 @@ export default function ReportWizard() {
       <div className="sticky top-0 z-[500] bg-surface">
         <TopAppBar
           title={duplicates.length ? 'Já relataram aqui perto' : TITLES[step - 1]}
+          titleRef={titleRef}
           leading={<IconButton icon="arrow_back" label={step === 1 && !duplicates.length ? 'Voltar ao mapa' : 'Voltar'} onClick={back} />}
         >
           <div className="space-y-2 px-4 pb-3">
@@ -140,7 +168,7 @@ export default function ReportWizard() {
                     type="button"
                     onClick={() => {
                       setCategory(c.id);
-                      setStep(2);
+                      goTo(2);
                     }}
                     aria-pressed={active}
                     className="state-layer flex h-full min-h-40 w-full flex-col items-start gap-3 rounded-corner-xl p-4 text-left transition-[border-radius] duration-350 ease-spatial-fast active:rounded-corner-lg"
@@ -196,7 +224,7 @@ export default function ReportWizard() {
               fullWidth
               onClick={() => {
                 setDuplicates([]);
-                setStep(4);
+                goTo(4);
               }}
             >
               É outro problema, continuar meu relato
@@ -268,7 +296,7 @@ export default function ReportWizard() {
       {step > 1 && !duplicates.length && (
         <footer className="sticky bottom-0 bg-surface-container px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {step === 2 && (
-            <Button size="m" fullWidth trailingIcon="chevron_right" onClick={() => setStep(3)}>
+            <Button size="m" fullWidth trailingIcon="chevron_right" onClick={() => goTo(3)}>
               {photos ? 'Continuar' : 'Continuar sem foto'}
             </Button>
           )}

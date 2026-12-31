@@ -3,6 +3,7 @@ import type { Report } from '../types';
 import { api } from './api';
 import { subscribeOutbox } from './outbox';
 import { showSnackbar } from './snackbar';
+import { friendlyError } from './errors';
 
 export function useDebounced<T>(value: T, delay = 300): T {
   const [v, setV] = useState(value);
@@ -23,7 +24,7 @@ export function useReports() {
       setError(null);
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erro ao carregar relatos');
+      setError(friendlyError(e, 'Não foi possível carregar os relatos. Tente de novo.'));
       return false;
     } finally {
       setLoading(false);

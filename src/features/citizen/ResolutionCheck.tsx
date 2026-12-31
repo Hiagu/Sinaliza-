@@ -6,6 +6,7 @@ import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
 import { isContested } from '../../lib/score';
 import type { Report } from '../../types';
+import { friendlyError } from '../../lib/errors';
 
 /** Validacao comunitaria de fechamento (RF10): fotos Antes e Depois + "Ficou bom" / "Voltou". */
 export function ResolutionCheck({ report, onDone }: { report: Report; onDone: () => void }) {
@@ -22,7 +23,7 @@ export function ResolutionCheck({ report, onDone }: { report: Report; onDone: ()
       mark();
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Não foi possível registrar sua resposta');
+      setError(friendlyError(e, 'Não foi possível registrar sua resposta. Tente de novo.'));
     } finally {
       setBusy(false);
     }
