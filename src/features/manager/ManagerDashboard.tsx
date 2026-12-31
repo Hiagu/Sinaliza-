@@ -4,23 +4,30 @@ import { Button } from '../../components/m3/Button';
 import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
 import { Card } from '../../components/m3/Card';
 import { LoadingIndicator } from '../../components/m3/Progress';
+import { Tabs } from '../../components/m3/Tabs';
 import type { IconName } from '../../lib/icons';
 import { api, type ManagerSession } from '../../lib/api';
 import { useDebounced, useReports } from '../../lib/hooks';
 import { applyManagerFilter, criticalAreas, DEFAULT_FILTER, type ManagerFilter } from '../../lib/managerFilters';
-import { getMunicipality } from '../../lib/municipalities';
+import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
 import { isContested, sortByPriority } from '../../lib/score';
 import type { Report } from '../../types';
+import { ChartsPanel } from './ChartsPanel';
+import { HistoryPanel } from './HistoryPanel';
 import { ManagerFilters } from './ManagerFilters';
 import { HEAT_LEGEND_CSS, ManagerMap, type MapMode } from './ManagerMap';
+import { PlacesPanel } from './PlacesPanel';
 import { PriorityQueue } from './PriorityQueue';
 import { ResolveDialog } from './ResolveDialog';
 
-/** Painel analitico do gestor: mapa de calor como tela principal (RF11–RF13). */
+type Tab = 'mapa' | 'graficos' | 'lugares' | 'historico';
+
+/** Painel analitico do gestor: mapa e fila, graficos, bairros e ruas, historico (RF11–RF13). */
 export function ManagerDashboard({ session }: { session: ManagerSession }) {
   const { reports, loading, error, refresh } = useReports();
   const [filter, setFilter] = useState<ManagerFilter>(DEFAULT_FILTER);
   const [mode, setMode] = useState<MapMode>('calor');
+  const [tab, setTab] = useState<Tab>('mapa');
   const [selected, setSelected] = useState<Report | null>(null);
   const [resolving, setResolving] = useState<Report | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -28,6 +35,8 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
 
   const filtered = useMemo(() => sortByPriority(applyManagerFilter(reports, debFilter)), [reports, debFilter]);
   const areas = useMemo(() => criticalAreas(filtered), [filtered]);
+  // Graficos, bairros e historico consideram todas as situacoes (o filtro de situacao fica so no mapa)
+  const allStatuses = useMemo(() => applyManagerFilter(reports, { ...debFilter, status: 'todos' }), [reports, debFilter]);
   const stats = useMemo(
     () => ({
       recebido: reports.filter((r) => r.status === 'recebido').length,
@@ -87,7 +96,7 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
       </section>
 
       <Card variant="filled" className="mx-4 mt-3 bg-surface p-4">
-        <ManagerFilters value={filter} onChange={setFilter} />
+        <ManagerFilters value={filter} onChange={setFilter} showStatus={tab === 'mapa'} />
       </Card>
 
       {(error || actionError) && (
@@ -97,7 +106,21 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
         </p>
       )}
 
-      <div className="grid flex-1 gap-3 p-4 lg:grid-cols-[1fr_460px]">
+      <div className="flex-1 px-4 pt-3 pb-4">
+        <Tabs<Tab>
+          label="Seções do painel"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: 'mapa', label: 'Mapa e fila', shortLabel: 'Mapa', icon: 'map' },
+            { value: 'graficos', label: 'Gráficos', icon: 'bar_chart' },
+            { value: 'lugares', label: 'Bairros e ruas', shortLabel: 'Bairros', icon: 'location_city' },
+            { value: 'historico', label: 'Histórico', icon: 'history' },
+          ]}
+        >
+          <div className="pt-3">
+            {tab === 'mapa' && (
+          <div className="grid gap-3 lg:grid-cols-[1fr_460px]">
         <section
           className="relative flex h-[clamp(320px,50dvh,560px)] flex-col overflow-hidden rounded-corner-xl bg-surface lg:h-[clamp(440px,calc(100dvh-16rem),760px)]"
           aria-label="Mapa"
@@ -174,6 +197,21 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
             />
           </section>
         </aside>
+      </div>
+            )}
+            {tab === 'graficos' && <ChartsPanel reports={allStatuses} />}
+            {tab === 'lugares' && (
+              <PlacesPanel
+                reports={allStatuses}
+                onShowNeighborhood={(name) => {
+                  setFilter({ ...filter, municipalityId: MUNICIPALITIES[0].id, neighborhood: name });
+                  setTab('mapa');
+                }}
+              />
+            )}
+            {tab === 'historico' && <HistoryPanel reports={allStatuses} />}
+          </div>
+        </Tabs>
       </div>
 
       <ResolveDialog

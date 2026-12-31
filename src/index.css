@@ -37,6 +37,10 @@ body {
 /* Fora do municipio atendido (limite oficial do IBGE) o mapa fica esmaecido */
 .snz-fora { fill: var(--md-sys-color-on-surface); fill-opacity: 0.18; stroke: var(--md-sys-color-primary); stroke-width: 3; }
 
+/* Graficos do gestor: paleta categorica validada (daltonismo, contraste e luminosidade) para claro e escuro */
+:root { --snz-chart-1: #3d73df; --snz-chart-2: #cc5a17; }
+@media (prefers-color-scheme: dark) { :root { --snz-chart-1: #5b8cf0; --snz-chart-2: #e0702e; } }
+
 .snz-cluster {
   display: grid;
   place-items: center;
