@@ -159,7 +159,7 @@ export default function PublicMap() {
 
         <ConnectedButtonGroup label="Situação dos relatos" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
 
-        <div role="group" aria-label="Filtrar por categoria (toque de novo para mostrar todas)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2">
+        <div role="group" aria-label="Filtrar por categoria (toque de novo para mostrar todas)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
           {CATEGORIES.map((c) => (
             <FilterChip key={c.id} icon={c.icon} selected={category === c.id} onClick={() => setCategory(category === c.id ? null : c.id)}>
               {c.label}

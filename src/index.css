@@ -81,3 +81,7 @@ body {
 }
 .leaflet-control-attribution a { color: var(--md-sys-color-primary) !important; }
 .leaflet-container { background: var(--md-sys-color-surface-container); }
+/* Tema escuro: suaviza o brilho dos blocos do OpenStreetMap */
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane { filter: brightness(0.8) contrast(1.1); }
+}
