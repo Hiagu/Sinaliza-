@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no IndexedDB do próprio navegador, com relatos de exemplo em Teresina, Parnaíba e Picos, e o painel do gestor (`/gestor`) entra sem senha.
+Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no IndexedDB do próprio navegador, com relatos de exemplo em Piripiri – PI, e o painel do gestor (`/gestor`) entra sem senha.
 
 | Comando | O que faz |
 | :--- | :--- |
@@ -138,3 +138,22 @@ Conforme o edital, declaro que este projeto foi desenvolvido com auxílio de int
 - [Material Design 3](https://m3.material.io/blog) · [Laws of UX](https://lawsofux.com/) · [Heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) · [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios)
 
 Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+## Município atendido e dados de localização
+
+O Sinaliza atende **Piripiri – PI** (código IBGE 2208403). Os dados ficam em `src/data/municipio.json`, gerado por:
+
+```bash
+npm run localidade          # padrão: 2208403 (Piripiri-PI)
+npm run localidade 2211001  # outro município, pelo código do IBGE
+```
+
+| Dado | Fonte (gratuita) |
+|---|---|
+| Nome, UF e limite do município | IBGE — API de localidades e de malhas (`servicodados.ibge.gov.br`) |
+| Nomes oficiais dos 30 bairros | IBGE — Censo 2022, API SIDRA (tabela 9923) |
+| Área de cada bairro (para saber o bairro de um ponto) | IBGE — malha de bairros do Censo 2022 |
+| Ruas com nome (busca de local) | © colaboradores do OpenStreetMap (ODbL) |
+
+O app não desenha as divisões dos bairros: o relato guarda o **nome da rua e do bairro**, usados no filtro da tela inicial e nos gráficos do gestor. Tudo vai junto no app, então a busca de rua funciona sem internet e o que a pessoa digita não sai do aparelho.
+
