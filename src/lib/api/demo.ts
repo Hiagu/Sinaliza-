@@ -1,0 +1,173 @@
+import type { CategoryId, Report, ReportDraft, Status } from '../../types';
+import { CATEGORIES } from '../categories';
+import { findNearbyDuplicates } from '../geo';
+import { idb } from '../idb';
+import { blobToDataUrl } from '../image';
+import { MUNICIPALITIES } from '../municipalities';
+import { generateProtocol } from '../protocol';
+import type { Api, ManagerSession } from './types';
+
+/**
+ * Modo demonstracao: tudo fica no IndexedDB do proprio aparelho.
+ * Usado quando VITE_SUPABASE_URL/ANON_KEY nao estao configuradas (ex.: banca do hackathon).
+ */
+const SESSION_KEY = 'sinaliza-demo-manager';
+const listeners = new Set<(s: ManagerSession | null) => void>();
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function seedReports(): Report[] {
+  // Gerador deterministico para a demo ficar igual em todo aparelho
+  let seed = 42;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const out: Report[] = [];
+  const statuses: Status[] = ['recebido', 'recebido', 'em_analise', 'resolvido'];
+  for (const m of MUNICIPALITIES) {
+    const count = m.id === 'teresina' ? 45 : 10;
+    for (let i = 0; i < count; i++) {
+      const n = m.neighborhoods[Math.floor(rnd() * m.neighborhoods.length)];
+      const cat = CATEGORIES[Math.floor(rnd() * CATEGORIES.length)].id;
+      const daysAgo = Math.floor(rnd() * 40);
+      const created = new Date(Date.now() - daysAgo * 86_400_000 - rnd() * 86_400_000);
+      const status = statuses[Math.floor(rnd() * statuses.length)];
+      const confirmations = Math.floor(rnd() ** 2 * 25);
+      const history: Report['history'] = [{ status: 'recebido', at: created.toISOString() }];
+      if (status !== 'recebido') history.push({ status: 'em_analise', at: new Date(created.getTime() + 86_400_000).toISOString() });
+      if (status === 'resolvido') history.push({ status: 'resolvido', at: new Date(created.getTime() + 3 * 86_400_000).toISOString() });
+      const last = history[history.length - 1].at;
+      out.push({
+        id: `demo-${m.id}-${i}`,
+        protocol: generateProtocol((k) => Uint8Array.from({ length: k }, () => Math.floor(rnd() * 256))),
+        category: cat,
+        status,
+        lat: n.center.lat + (rnd() - 0.5) * 0.018,
+        lng: n.center.lng + (rnd() - 0.5) * 0.018,
+        municipalityId: m.id,
+        neighborhood: n.name,
+        description: '',
+        photoFarUrl: null,
+        photoNearUrl: null,
+        resolvedPhotoUrl: null,
+        createdAt: created.toISOString(),
+        updatedAt: last,
+        resolvedAt: status === 'resolvido' ? last : null,
+        confirmations,
+        lastConfirmationAt: confirmations ? new Date(Date.now() - rnd() * daysAgo * 86_400_000).toISOString() : null,
+        validationsOk: status === 'resolvido' ? Math.floor(rnd() * 4) : 0,
+        validationsReopen: status === 'resolvido' ? Math.floor(rnd() * 3) : 0,
+        history,
+      });
+    }
+  }
+  return out;
+}
+
+async function ensureSeeded() {
+  const seeded = await idb.get<boolean>('meta', 'seeded');
+  if (seeded) return;
+  for (const r of seedReports()) await idb.put('demo-reports', r);
+  await idb.put('meta', true, 'seeded');
+}
+
+async function all(): Promise<Report[]> {
+  await ensureSeeded();
+  return idb.getAll<Report>('demo-reports');
+}
+
+async function mutate(id: string, fn: (r: Report) => void) {
+  const r = await idb.get<Report>('demo-reports', id);
+  if (!r) throw new Error('Relato não encontrado');
+  fn(r);
+  r.updatedAt = nowIso();
+  await idb.put('demo-reports', r);
+}
+
+function currentSession(): ManagerSession | null {
+  const raw = sessionStorage.getItem(SESSION_KEY);
+  return raw ? (JSON.parse(raw) as ManagerSession) : null;
+}
+
+export const demoApi: Api = {
+  mode: 'demo',
+  listReports: all,
+  async getByProtocol(protocol) {
+    return (await all()).find((r) => r.protocol === protocol) ?? null;
+  },
+  async findNearby(lat, lng, category: CategoryId) {
+    return findNearbyDuplicates({ lat, lng }, category, await all());
+  },
+  async createReport(d: ReportDraft) {
+    await ensureSeeded();
+    const report: Report = {
+      id: crypto.randomUUID(),
+      protocol: d.protocol,
+      category: d.category,
+      status: 'recebido',
+      lat: d.lat,
+      lng: d.lng,
+      municipalityId: d.municipalityId,
+      neighborhood: d.neighborhood,
+      description: d.description,
+      photoFarUrl: d.photoFar ? await blobToDataUrl(d.photoFar) : null,
+      photoNearUrl: d.photoNear ? await blobToDataUrl(d.photoNear) : null,
+      resolvedPhotoUrl: null,
+      createdAt: d.createdAt,
+      updatedAt: nowIso(),
+      resolvedAt: null,
+      confirmations: 0,
+      lastConfirmationAt: null,
+      validationsOk: 0,
+      validationsReopen: 0,
+      history: [{ status: 'recebido', at: nowIso() }],
+    };
+    await idb.put('demo-reports', report);
+    return report;
+  },
+  confirmReport: (id) =>
+    mutate(id, (r) => {
+      r.confirmations += 1;
+      r.lastConfirmationAt = nowIso();
+    }),
+  validateResolution: (id, ok) =>
+    mutate(id, (r) => {
+      if (r.status !== 'resolvido') throw new Error('Relato ainda não foi resolvido');
+      if (ok) r.validationsOk += 1;
+      else r.validationsReopen += 1;
+    }),
+  async getManagerSession() {
+    return currentSession();
+  },
+  onAuthChange(cb) {
+    listeners.add(cb);
+    return () => listeners.delete(cb);
+  },
+  async signIn(email) {
+    // Modo demonstracao: sem senha real. Em producao, use Supabase Auth.
+    const s = { email: email || 'gestor@demo' };
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    listeners.forEach((l) => l(s));
+  },
+  async signOut() {
+    sessionStorage.removeItem(SESSION_KEY);
+    listeners.forEach((l) => l(null));
+  },
+  async updateStatus(id, status, resolvedPhoto, note) {
+    if (!currentSession()) throw new Error('Apenas gestores autenticados podem alterar o status');
+    if (status === 'resolvido' && !resolvedPhoto) throw new Error('Foto do local corrigido é obrigatória');
+    const photo = resolvedPhoto ? await blobToDataUrl(resolvedPhoto) : null;
+    await mutate(id, (r) => {
+      r.status = status;
+      r.history.push({ status, at: nowIso(), note });
+      if (status === 'resolvido') {
+        r.resolvedPhotoUrl = photo;
+        r.resolvedAt = nowIso();
+        r.validationsOk = 0;
+        r.validationsReopen = 0;
+      } else {
+        r.resolvedAt = null;
+      }
+    });
+  },
+};
