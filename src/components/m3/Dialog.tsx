@@ -77,7 +77,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
-        className="relative w-full max-w-[560px] min-w-[280px] animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3"
+        className="relative max-h-[calc(100dvh-3rem)] w-full max-w-[560px] min-w-[280px] overflow-y-auto animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3"
       >
         {icon && (
           <span className="mx-auto mb-4 grid size-16 place-items-center rounded-corner-lg bg-primary-container text-on-primary-container" aria-hidden="true">
