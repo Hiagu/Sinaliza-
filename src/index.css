@@ -93,9 +93,10 @@ body {
 }
 .leaflet-control-attribution a { color: var(--md-sys-color-primary) !important; }
 .leaflet-container { background: var(--md-sys-color-surface-container); }
-/* Tema escuro: suaviza o brilho dos blocos do OpenStreetMap */
+/* Tema escuro: o mapa claro destoava do resto da tela. Inverte so as imagens do mapa
+   (pinos, mapa de calor e controles ficam como estao) e gira a cor para manter agua azul e mato verde. */
 @media (prefers-color-scheme: dark) {
-  .leaflet-tile-pane { filter: brightness(0.8) contrast(1.1); }
+  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.7); }
 }
 
 /* Numero do score sobre o pino do gestor */
