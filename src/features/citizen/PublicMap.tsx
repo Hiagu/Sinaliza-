@@ -119,6 +119,9 @@ export default function PublicMap() {
         <div className="flex h-14 items-center gap-3">
           <img src="/favicon.svg" alt="" className="size-9" />
           <h1 className="flex-1 type-title-large-emphasized text-on-surface">Sinaliza</h1>
+          <Link to="/privacidade" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Privacidade" title="Privacidade">
+            <Icon name="lock" />
+          </Link>
           <Link
             to="/gestor"
             className="state-layer inline-flex h-12 items-center gap-2 rounded-full px-3 type-title-medium text-on-surface-variant"

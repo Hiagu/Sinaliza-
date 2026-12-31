@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoadingIndicator } from './components/m3/Progress';
 import { SnackbarHost } from './components/m3/Snackbar';
+import Privacy from './features/citizen/Privacy';
 import PublicMap from './features/citizen/PublicMap';
 import ReportWizard from './features/citizen/ReportWizard';
 import Tracking from './features/citizen/Tracking';
@@ -24,6 +25,7 @@ export default function App() {
         <Route path="/" element={<PublicMap />} />
         <Route path="/reportar" element={<ReportWizard />} />
         <Route path="/protocolo/:code" element={<Tracking />} />
+        <Route path="/privacidade" element={<Privacy />} />
         <Route
           path="/gestor"
           element={
