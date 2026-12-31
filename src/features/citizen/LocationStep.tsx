@@ -83,7 +83,9 @@ export function LocationStep({
 
   function chooseMunicipality(id: string) {
     const m = getMunicipality(id);
-    if (m) place(m.center);
+    if (!m) return;
+    setGps('idle');
+    place(m.center);
   }
 
   return (
