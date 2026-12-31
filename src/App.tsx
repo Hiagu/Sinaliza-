@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoadingIndicator } from './components/m3/Progress';
 import { SnackbarHost } from './components/m3/Snackbar';
+import Help from './features/citizen/Help';
 import Privacy from './features/citizen/Privacy';
 import PublicMap from './features/citizen/PublicMap';
 import ReportWizard from './features/citizen/ReportWizard';
@@ -15,7 +16,7 @@ const ManagerApp = lazy(() => import('./features/manager/ManagerApp'));
 export default function App() {
   // RF06: reenvia relatos guardados offline assim que a conexao volta
   useEffect(
-    () => startAutoSync((n) => showSnackbar(n === 1 ? 'Conexão de volta: 1 relato guardado foi enviado.' : `Conexão de volta: ${n} relatos guardados foram enviados.`)),
+    () => startAutoSync((n) => showSnackbar(n === 1 ? 'A internet voltou: 1 relato guardado foi enviado.' : `A internet voltou: ${n} relatos guardados foram enviados.`)),
     [],
   );
 
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="/reportar" element={<ReportWizard />} />
         <Route path="/protocolo/:code" element={<Tracking />} />
         <Route path="/privacidade" element={<Privacy />} />
+        <Route path="/ajuda" element={<Help />} />
         <Route
           path="/gestor"
           element={

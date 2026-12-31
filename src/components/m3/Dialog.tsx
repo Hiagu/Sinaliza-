@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import type { IconName } from '../../lib/icons';
+import { Icon } from '../Icon';
 
 const FOCUSABLE = 'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])';
 
@@ -13,7 +15,15 @@ export function Dialog({
   title,
   children,
   actions,
+  role = 'alertdialog',
+  blur = false,
+  icon,
 }: {
+  /** Dialogo com icone (M3): icone no topo e titulo centralizado. */
+  icon?: IconName;
+  role?: 'alertdialog' | 'dialog';
+  /** Desfoca o fundo: usado quando o dialogo e o unico foco da tela (ex.: tutorial). */
+  blur?: boolean;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -55,17 +65,22 @@ export function Dialog({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[1000] grid place-items-center p-6">
-      <div className="absolute inset-0 animate-[snz-fade_200ms_var(--ease-effects)] bg-scrim/32" onClick={onClose} aria-hidden="true" />
+    <div className="fixed inset-0 z-[1100] grid place-items-center p-6">
+      <div className={`absolute inset-0 animate-[snz-fade_200ms_var(--ease-effects)] ${blur ? 'bg-scrim/40 backdrop-blur-md' : 'bg-scrim/32'}`} onClick={onClose} aria-hidden="true" />
       <div
         ref={ref}
-        role="alertdialog"
+        role={role}
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={bodyId}
         className="relative w-full max-w-[560px] min-w-[280px] animate-[snz-dialog-in_350ms_var(--ease-spatial-fast)] rounded-corner-xl bg-surface-container-high p-6 text-on-surface shadow-elevation-3"
       >
-        <h2 id={titleId} className="mb-4 type-headline-small">
+        {icon && (
+          <span className="mx-auto mb-4 grid size-16 place-items-center rounded-corner-lg bg-primary-container text-on-primary-container" aria-hidden="true">
+            <Icon name={icon} size={32} />
+          </span>
+        )}
+        <h2 id={titleId} className={`mb-4 type-headline-small ${icon ? 'text-center' : ''}`}>
           {title}
         </h2>
         <div id={bodyId} className="type-body-large text-on-surface-variant">

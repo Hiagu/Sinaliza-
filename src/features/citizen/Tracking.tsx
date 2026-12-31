@@ -58,7 +58,7 @@ export default function Tracking() {
       setError(null);
     } catch (e) {
       setPending((await outbox.get(protocol)) ?? null);
-      setError(e instanceof Error ? e.message : 'Erro ao buscar o protocolo');
+      setError(e instanceof Error ? e.message : 'Não conseguimos buscar o relato. Tente de novo.');
     } finally {
       setLoading(false);
     }
@@ -115,7 +115,7 @@ export default function Tracking() {
               Protocolo não encontrado
             </p>
             <p className="type-body-large text-on-surface-variant">
-              {error ?? 'Confira se o código está correto. Relatos recém-enviados podem levar alguns segundos para aparecer.'}
+              {error ?? 'Confira se o número está certo. Se você acabou de enviar, espere um pouco e tente de novo.'}
             </p>
             <Link to="/" className={buttonClasses({ variant: 'tonal', size: 's' })}>
               Voltar ao mapa
@@ -151,7 +151,7 @@ export default function Tracking() {
                   <dd className="type-body-large">{formatDate(report.createdAt)}</dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="type-title-medium text-on-surface-variant">Apoios “Também vi isso”</dt>
+                  <dt className="type-title-medium text-on-surface-variant">Pessoas que também viram</dt>
                   <dd className="flex items-center gap-2 type-body-large">
                     <Icon name="visibility" size={20} className="text-primary" />
                     {report.confirmations}
@@ -163,7 +163,7 @@ export default function Tracking() {
 
             {report.description && (
               <section>
-                <h2 className="mb-1 type-title-medium-emphasized">Descrição</h2>
+                <h2 className="mb-1 type-title-medium-emphasized">O que a pessoa contou</h2>
                 {/* Texto do usuario renderizado como texto puro (escape padrao do React) */}
                 <p className="type-body-large whitespace-pre-line">{report.description}</p>
               </section>

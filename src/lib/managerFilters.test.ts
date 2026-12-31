@@ -14,13 +14,15 @@ describe('applyManagerFilter', () => {
   ];
   const ids = (f: Partial<typeof DEFAULT_FILTER>) => applyManagerFilter(reports, { ...DEFAULT_FILTER, ...f }, now).map((r) => r.id);
 
-  it('mostra apenas abertos por padrao', () => {
-    expect(ids({})).toEqual(['a', 'b']);
+  it('comeca em Piripiri e mostra apenas abertos', () => {
+    expect(DEFAULT_FILTER.municipalityId).toBe('piripiri');
+    expect(ids({})).toEqual(['a']);
+    expect(ids({ municipalityId: 'todos' })).toEqual(['a', 'b']);
   });
   it('combina municipio, categoria e periodo', () => {
     expect(ids({ municipalityId: 'outro-municipio' })).toEqual(['b']);
-    expect(ids({ category: 'dengue' })).toEqual(['a']);
-    expect(ids({ periodDays: 7 })).toEqual(['a']);
+    expect(ids({ municipalityId: 'todos', category: 'dengue' })).toEqual(['a']);
+    expect(ids({ municipalityId: 'todos', periodDays: 7 })).toEqual(['a']);
   });
   it('filtra apenas contestados apos fechamento', () => {
     expect(ids({ status: 'todos', onlyContested: true })).toEqual(['c']);

@@ -3,6 +3,7 @@ import { Icon } from '../../components/Icon';
 import { Button } from '../../components/m3/Button';
 import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
+import { isOwnReport } from '../../lib/ownReports';
 import type { Report } from '../../types';
 
 /** "Tambem vi isso" — apoio em 1 toque (RF07). */
@@ -11,6 +12,16 @@ export function SupportButton({ report, onDone, className = '' }: { report: Repo
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (report.status === 'resolvido') return null;
+
+  // Quem fez o relato nao conta como "tambem vi": o relato ja vale como a primeira confirmacao
+  if (isOwnReport(report.protocol)) {
+    return (
+      <p role="status" className={`flex min-h-14 items-center justify-center gap-2 rounded-full bg-secondary-container px-6 text-center type-title-medium text-on-secondary-container ${className}`}>
+        <Icon name="person" />
+        Você fez este relato. Outras pessoas podem apoiar.
+      </p>
+    );
+  }
 
   async function support() {
     setBusy(true);

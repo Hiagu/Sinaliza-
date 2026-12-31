@@ -10,7 +10,7 @@ const SECTIONS: { icon: IconName; title: string; items: string[] }[] = [
     items: [
       'Não pedimos nome, telefone, e-mail ou CPF para relatar.',
       'O protocolo (ex.: SNZ-7K3M-Q9PA) é gerado ao acaso e não está ligado a você.',
-      'Os relatos não guardam o endereço IP de quem enviou.',
+      'Não guardamos dados da sua internet que mostrem quem enviou.',
     ],
   },
   {
@@ -18,7 +18,7 @@ const SECTIONS: { icon: IconName; title: string; items: string[] }[] = [
     title: 'O que fica público',
     items: [
       'Tipo de problema, ponto no mapa, bairro, data e situação.',
-      'As fotos e a descrição que você enviar podem ser vistas por qualquer pessoa no mapa.',
+      'As fotos e o texto que você enviar podem ser vistos por qualquer pessoa no mapa.',
       'A quantidade de apoios “Também vi isso” e de respostas “Ficou bom” ou “Voltou”.',
     ],
   },
@@ -27,23 +27,23 @@ const SECTIONS: { icon: IconName; title: string; items: string[] }[] = [
     title: 'Fotos',
     items: [
       'Evite rostos, placas de carro, fachadas com número e documentos.',
-      'Antes do envio, a foto é reduzida e os dados escondidos do arquivo (EXIF, como o GPS do celular e o modelo do aparelho) são apagados.',
+      'Antes de enviar, o app diminui a foto e apaga as informações escondidas nela, como o lugar onde foi tirada e o modelo do celular.',
     ],
   },
   {
     icon: 'cloud_upload',
     title: 'O que fica no seu aparelho',
     items: [
-      'Relatos feitos sem internet ficam guardados no navegador até serem enviados.',
-      'O navegador lembra quais relatos você já apoiou ou avaliou, para não contar duas vezes. Limpar os dados do site apaga essas informações.',
+      'Relatos feitos sem internet ficam guardados no celular até serem enviados.',
+      'O celular lembra quais relatos você fez, apoiou ou avaliou, para não contar duas vezes. Se você limpar os dados do site, isso é apagado.',
     ],
   },
   {
     icon: 'info',
     title: 'Para que usamos',
     items: [
-      'Os dados servem só para a prefeitura encontrar, priorizar e resolver os problemas, e para a população acompanhar o andamento (LGPD, Lei 13.709/2018).',
-      'O prazo de guarda dos relatos é definido pela prefeitura responsável. Para pedir a remoção de uma foto ou descrição, informe o protocolo à prefeitura.',
+      'Os dados servem só para a prefeitura achar e consertar os problemas, e para todos acompanharem o andamento, como manda a lei de proteção de dados (LGPD).',
+      'A prefeitura decide por quanto tempo os relatos ficam guardados. Para pedir que uma foto ou texto seja apagado, informe o protocolo à prefeitura.',
     ],
   },
 ];

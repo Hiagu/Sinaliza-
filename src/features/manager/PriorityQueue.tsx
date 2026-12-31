@@ -89,7 +89,7 @@ export function PriorityQueue({
             <div className="mt-3 flex flex-wrap gap-2">
               {r.status === 'recebido' && (
                 <Button variant="tonal" icon="manage_search" onClick={() => onAnalyze(r)}>
-                  Em análise
+                  Em andamento
                 </Button>
               )}
               {r.status !== 'resolvido' && (

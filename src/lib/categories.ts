@@ -15,11 +15,11 @@ function cat(id: CategoryId, label: string, icon: IconName, hint: string): Categ
 }
 
 export const CATEGORIES: Category[] = [
-  cat('buraco', 'Buraco na via', 'remove_road', 'Buracos, asfalto ou calçamento danificado'),
+  cat('buraco', 'Buraco na rua', 'remove_road', 'Buraco no asfalto ou calçamento quebrado'),
   cat('iluminacao', 'Luz apagada', 'lightbulb', 'Poste apagado, piscando ou aceso de dia'),
-  cat('lixo', 'Lixo irregular', 'delete', 'Entulho, lixo acumulado ou descarte irregular'),
-  cat('acessibilidade', 'Acessibilidade', 'accessible', 'Calçada sem rampa, obstáculos, piso tátil'),
-  cat('dengue', 'Foco de dengue', 'pest_control', 'Água parada, terreno baldio, pneus'),
+  cat('lixo', 'Lixo na rua', 'delete', 'Lixo ou entulho jogado na rua ou no terreno'),
+  cat('acessibilidade', 'Calçada ou rampa', 'accessible', 'Calçada quebrada, sem rampa ou com coisas no caminho'),
+  cat('dengue', 'Foco de dengue', 'pest_control', 'Água parada, pneu velho ou terreno abandonado'),
   cat('outro', 'Outro problema', 'error', 'Algo que não está na lista'),
 ];
 
@@ -31,7 +31,7 @@ export function getCategory(id: CategoryId): Category {
 
 export const STATUS_LABEL: Record<Status, string> = {
   recebido: 'Recebido',
-  em_analise: 'Em análise',
+  em_analise: 'Em andamento',
   resolvido: 'Resolvido',
 };
 

@@ -13,7 +13,7 @@ import { ExtendedFab } from '../../components/m3/Fab';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
-import { useDebounced, usePendingCount, useReports } from '../../lib/hooks';
+import { useDebounced, useDeviceFlag, usePendingCount, useReports } from '../../lib/hooks';
 import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { placeLabel } from '../../lib/place';
@@ -21,6 +21,7 @@ import { normalizeProtocol } from '../../lib/protocol';
 import { matchesQuery } from '../../lib/text';
 import type { CategoryId, Report } from '../../types';
 import { SupportButton } from './SupportButton';
+import { Tutorial } from './Tutorial';
 
 type StatusFilter = 'abertos' | 'resolvidos' | 'todos';
 
@@ -41,6 +42,7 @@ export default function PublicMap() {
   const [bairro, setBairro] = useState<string | null>(null);
   const [bairroSheet, setBairroSheet] = useState(false);
   const [bairroQuery, setBairroQuery] = useState('');
+  const [helpSeen, markHelpSeen] = useDeviceFlag('ajuda-vista');
   const [query, setQuery] = useState('');
   const [queryError, setQueryError] = useState<string | null>(null);
 
@@ -140,6 +142,9 @@ export default function PublicMap() {
         <div className="flex h-14 items-center gap-3">
           <img src="/favicon.svg" alt="" className="size-9" />
           <h1 className="flex-1 type-title-large-emphasized text-on-surface">Sinaliza</h1>
+          <Link to="/ajuda" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Como usar" title="Como usar">
+            <Icon name="help" />
+          </Link>
           <Link to="/privacidade" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Privacidade" title="Privacidade">
             <Icon name="lock" />
           </Link>
@@ -183,7 +188,7 @@ export default function PublicMap() {
 
         <ConnectedButtonGroup label="Situação dos relatos" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
 
-        <div role="group" aria-label="Filtrar por categoria (toque de novo para mostrar todas)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+        <div role="group" aria-label="Filtrar por tipo de problema (toque de novo para mostrar todos)" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
           <FilterChip icon="location_on" selected={!!bairro} onClick={() => setBairroSheet(true)}>
             {bairro ?? 'Bairro'}
           </FilterChip>
@@ -195,7 +200,10 @@ export default function PublicMap() {
         </div>
       </header>
 
-      <main className="relative min-h-72 flex-1 overflow-hidden rounded-t-corner-xl">
+      <Tutorial open={!helpSeen} onClose={markHelpSeen} />
+
+      {/* Margem maior a direita (lado do polegar): da para rolar a tela sem arrastar o mapa */}
+      <main className="relative mr-8 mb-[max(0.75rem,env(safe-area-inset-bottom))] ml-3 min-h-72 flex-1 overflow-hidden rounded-corner-xl">
         <div ref={mapEl} className="absolute inset-0" aria-label="Mapa de relatos" role="region" />
 
         <div className="pointer-events-none absolute inset-x-3 top-3 z-[400] flex flex-col items-start gap-2">
@@ -224,7 +232,7 @@ export default function PublicMap() {
         </div>
 
         {/* Acao principal na zona do polegar (Lei de Fitts) */}
-        <div className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[450]">
+        <div className="absolute right-4 bottom-4 z-[450]">
           <ExtendedFab icon="add" onClick={() => navigate('/reportar')}>
             Reportar problema
           </ExtendedFab>

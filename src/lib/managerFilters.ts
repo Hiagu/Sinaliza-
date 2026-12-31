@@ -1,4 +1,5 @@
 import type { CategoryId, Report, Status } from '../types';
+import { MUNICIPALITIES } from './municipalities';
 import { isContested, priorityScore } from './score';
 
 export interface ManagerFilter {
@@ -11,8 +12,9 @@ export interface ManagerFilter {
   onlyContested: boolean;
 }
 
+/** Padrao: o municipio atendido (Piripiri-PI), ja com a lista de bairros liberada. */
 export const DEFAULT_FILTER: ManagerFilter = {
-  municipalityId: 'todos',
+  municipalityId: MUNICIPALITIES[0].id,
   neighborhood: 'todos',
   category: 'todas',
   status: 'abertos',
