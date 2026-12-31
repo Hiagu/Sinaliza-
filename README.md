@@ -37,6 +37,7 @@ PWA em que o cidadão relata problemas urbanos (buracos, iluminação, lixo, ace
 | :--- | :--- |
 | Linguagem | TypeScript |
 | Interface / build | React 19 + Vite + Tailwind CSS 4 |
+| Design | Material 3 Expressive: cores geradas com `@material/material-color-utilities` (spec 2025), Roboto local, ícones Material Symbols |
 | PWA / offline | `vite-plugin-pwa` (Workbox) + IndexedDB |
 | Mapas | Leaflet + `leaflet.markercluster` + `leaflet.heat`, tiles OpenStreetMap |
 | Backend | Supabase (Postgres + PostGIS + Storage + RLS + Auth) |
@@ -87,7 +88,9 @@ Netlify ou Cloudflare Pages: comando `npm run build`, pasta `dist`, e as variáv
 
 ```text
 src/
-  components/    # Botões acessíveis, barra de progresso, badges, bottom sheet, linha do tempo
+  components/
+    m3/          # Componentes Material 3 Expressive (botões, chips, campos, bottom sheet, snackbar…)
+  styles/        # theme.css (gerado) e m3.css (tipografia, forma, movimento, camadas de estado)
   features/
     citizen/     # Mapa público, registro em 4 passos, protocolo e validação Antes/Depois
     manager/     # Login, mapa de calor, filtros, fila de prioridade e resolução
@@ -95,11 +98,18 @@ src/
   types/         # Tipos TypeScript
 supabase/
   migrations/    # Schema, RLS e Storage
-scripts/         # Gerador de ícones (TypeScript, roda direto no Node)
+scripts/         # Geradores de ícones do PWA e do tema de cores (TypeScript, rodam direto no Node)
 ```
+
+## Design (Material 3 Expressive)
+
+- **Cores**: `npm run theme` gera `src/styles/theme.css` (claro e escuro) a partir do azul da marca, com o algoritmo oficial do Google. As cores das categorias são harmonizadas com a marca, e um teste garante contraste AA em 40 pares texto/fundo.
+- **Ícones**: Material Symbols (Rounded) em SVG local, no lugar de emojis.
+- **Acessibilidade**: texto de conteúdo ≥ 16px, áreas de toque ≥ 48dp (inclusive o zoom do mapa), foco visível, bottom sheet com Esc e foco preso, `prefers-reduced-motion` e `prefers-color-scheme` respeitados.
 
 ## Privacidade (LGPD) e segurança
 
+- **Aviso em linguagem simples** na rota `/privacidade`: o que não é coletado, o que fica público e o que fica no aparelho.
 - **Sem cadastro do cidadão**: não coletamos nome, CPF, e-mail ou telefone. O acompanhamento é só pelo protocolo anônimo.
 - **Fotos sem metadados**: a compressão no navegador redesenha a imagem e descarta o EXIF, inclusive o GPS embutido.
 - **RLS no Supabase**: qualquer pessoa pode inserir um relato válido, mas não pode forjar status, contadores ou foto de resolução; só gestores cadastrados em `managers` alteram status, e o banco recusa "Resolvido" sem foto.
