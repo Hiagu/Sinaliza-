@@ -1,0 +1,126 @@
+/*
+ * Sistema de design Material 3 Expressive (m3.material.io, 2026).
+ * Cores: theme.css (gerado). Aqui: tipografia, forma, movimento, elevacao e camadas de estado.
+ */
+
+/* Roboto local (fonte padrao do M3), apenas latim — leve para conexoes fracas */
+@import '@fontsource/roboto/latin-400.css';
+@import '@fontsource/roboto/latin-500.css';
+@import '@fontsource/roboto/latin-700.css';
+
+@theme {
+  /* ---------- Cores: papeis M3 (md.sys.color.*) ---------- */
+  --color-primary: var(--md-sys-color-primary);
+  --color-on-primary: var(--md-sys-color-on-primary);
+  --color-primary-container: var(--md-sys-color-primary-container);
+  --color-on-primary-container: var(--md-sys-color-on-primary-container);
+  --color-secondary: var(--md-sys-color-secondary);
+  --color-on-secondary: var(--md-sys-color-on-secondary);
+  --color-secondary-container: var(--md-sys-color-secondary-container);
+  --color-on-secondary-container: var(--md-sys-color-on-secondary-container);
+  --color-tertiary: var(--md-sys-color-tertiary);
+  --color-on-tertiary: var(--md-sys-color-on-tertiary);
+  --color-tertiary-container: var(--md-sys-color-tertiary-container);
+  --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
+  --color-error: var(--md-sys-color-error);
+  --color-on-error: var(--md-sys-color-on-error);
+  --color-error-container: var(--md-sys-color-error-container);
+  --color-on-error-container: var(--md-sys-color-on-error-container);
+  --color-surface: var(--md-sys-color-surface);
+  --color-on-surface: var(--md-sys-color-on-surface);
+  --color-on-surface-variant: var(--md-sys-color-on-surface-variant);
+  --color-surface-container-lowest: var(--md-sys-color-surface-container-lowest);
+  --color-surface-container-low: var(--md-sys-color-surface-container-low);
+  --color-surface-container: var(--md-sys-color-surface-container);
+  --color-surface-container-high: var(--md-sys-color-surface-container-high);
+  --color-surface-container-highest: var(--md-sys-color-surface-container-highest);
+  --color-outline: var(--md-sys-color-outline);
+  --color-outline-variant: var(--md-sys-color-outline-variant);
+  --color-inverse-surface: var(--md-sys-color-inverse-surface);
+  --color-inverse-on-surface: var(--md-sys-color-inverse-on-surface);
+  --color-inverse-primary: var(--md-sys-color-inverse-primary);
+  --color-scrim: var(--md-sys-color-scrim);
+
+  /* ---------- Tipografia ---------- */
+  --font-sans: 'Roboto', system-ui, sans-serif;
+
+  /* ---------- Forma: escala de cantos M3 ---------- */
+  --radius-corner-xs: 4px;
+  --radius-corner-sm: 8px;
+  --radius-corner-md: 12px;
+  --radius-corner-lg: 16px;
+  --radius-corner-lg-inc: 20px;
+  --radius-corner-xl: 28px;
+  --radius-corner-xl-inc: 32px;
+  --radius-corner-xxl: 48px;
+
+  /* ---------- Movimento: molas M3 Expressive convertidas em curvas (web) ---------- */
+  --ease-spatial-fast: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --ease-spatial: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --ease-spatial-slow: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --ease-effects-fast: cubic-bezier(0.31, 0.94, 0.34, 1);
+  --ease-effects: cubic-bezier(0.34, 0.8, 0.34, 1);
+  --ease-effects-slow: cubic-bezier(0.34, 0.88, 0.34, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.34, 0.8, 0.34, 1);
+
+  /* ---------- Elevacao M3 (niveis 1–3) ---------- */
+  --shadow-elevation-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --shadow-elevation-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --shadow-elevation-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+
+  /* ---------- Aliases temporarios (removidos apos migrar as telas) ---------- */
+  --color-surface-dim: var(--md-sys-color-surface-container);
+  --color-muted: var(--md-sys-color-on-surface-variant);
+  --color-primary-dark: var(--md-sys-color-on-primary-container);
+  --color-danger: var(--md-sys-color-error);
+  --color-success: var(--md-cat-lixo);
+  --color-warning: var(--md-cat-iluminacao);
+}
+
+/*
+ * Escala tipografica M3 (md.sys.typescale). RNF04 exige texto minimo de 16px:
+ * os papeis menores (body-medium/small, label-medium/small) nao sao expostos.
+ */
+@utility type-display-small { font-size: 2.25rem; line-height: 2.75rem; font-weight: 400; letter-spacing: 0; }
+@utility type-headline-large { font-size: 2rem; line-height: 2.5rem; font-weight: 400; letter-spacing: 0; }
+@utility type-headline-medium { font-size: 1.75rem; line-height: 2.25rem; font-weight: 400; letter-spacing: 0; }
+@utility type-headline-small { font-size: 1.5rem; line-height: 2rem; font-weight: 400; letter-spacing: 0; }
+@utility type-title-large { font-size: 1.375rem; line-height: 1.75rem; font-weight: 400; letter-spacing: 0; }
+@utility type-title-medium { font-size: 1rem; line-height: 1.5rem; font-weight: 500; letter-spacing: 0.009375rem; }
+@utility type-body-large { font-size: 1rem; line-height: 1.5rem; font-weight: 400; letter-spacing: 0.03125rem; }
+/* Emphasized (M3 Expressive): mesmo tamanho, peso maior — para acoes, selecao e titulos */
+@utility type-headline-medium-emphasized { font-size: 1.75rem; line-height: 2.25rem; font-weight: 500; letter-spacing: 0; }
+@utility type-headline-small-emphasized { font-size: 1.5rem; line-height: 2rem; font-weight: 500; letter-spacing: 0; }
+@utility type-title-large-emphasized { font-size: 1.375rem; line-height: 1.75rem; font-weight: 500; letter-spacing: 0; }
+@utility type-title-medium-emphasized { font-size: 1rem; line-height: 1.5rem; font-weight: 700; letter-spacing: 0.009375rem; }
+@utility type-body-large-emphasized { font-size: 1rem; line-height: 1.5rem; font-weight: 500; letter-spacing: 0.03125rem; }
+
+/* Camada de estado M3: hover 8%, foco 10%, pressionado 10% da cor do conteudo */
+@utility state-layer {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms var(--ease-effects-fast);
+  }
+  &:hover::before { opacity: 0.08; }
+  &:focus-visible::before { opacity: 0.1; }
+  &:active::before { opacity: 0.1; }
+  &:disabled::before { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
