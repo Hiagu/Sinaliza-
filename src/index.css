@@ -1,21 +1,8 @@
 @import 'tailwindcss';
 @import 'leaflet/dist/leaflet.css';
+@import './styles/theme.css';
+@import './styles/m3.css';
 
-@theme {
-  --color-primary: #0b57d0;
-  --color-primary-dark: #0842a0;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #d3e3fd;
-  --color-surface: #ffffff;
-  --color-surface-dim: #f3f6fc;
-  --color-on-surface: #1f1f1f;
-  --color-muted: #444746;
-  --color-outline: #747775;
-  --color-success: #146c2e;
-  --color-warning: #8a5300;
-  --color-danger: #b3261e;
-  --font-sans: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
 
 html {
   font-size: 16px; /* RNF04: texto minimo de 16px */
@@ -71,9 +58,6 @@ body {
   100% { box-shadow: 0 0 0 16px rgb(179 38 30 / 0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .snz-hot { animation: none; }
-}
 
 .leaflet-container {
   font: inherit;
