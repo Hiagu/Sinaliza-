@@ -3,7 +3,8 @@ import type { IconName } from '../../lib/icons';
 import { Icon } from '../Icon';
 
 /**
- * FAB estendido M3 Expressive. Tamanhos: small 56dp (canto 16), medium 80dp (canto 20), large 96dp (canto 28).
+ * FAB estendido M3: 56dp de altura, canto de 16dp, padding de 16dp e icone de 24dp (spec padrao, usado no mapa).
+ * Medium (80dp, canto 20) e large (96dp, canto 28) seguem a escala expressiva.
  * Usado para a acao principal da tela, na zona do polegar.
  */
 const SIZE = {

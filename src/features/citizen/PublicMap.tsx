@@ -133,7 +133,7 @@ export default function PublicMap() {
 
         {/* Barra de busca M3: 56dp, canto total, surface-container-high */}
         <form onSubmit={search} role="search">
-          <div className="flex h-14 items-center gap-1 rounded-full bg-surface-container-high pr-1 pl-4 focus-within:outline-3 focus-within:outline-primary">
+          <div className="flex h-14 items-center gap-1 rounded-full bg-surface-container-high pr-2 pl-6 focus-within:outline-3 focus-within:outline-primary">
             <Icon name="search" className="text-on-surface-variant" />
             <label htmlFor="protocolo" className="sr-only">
               Acompanhar protocolo
@@ -200,8 +200,8 @@ export default function PublicMap() {
         </div>
 
         {/* Acao principal na zona do polegar (Lei de Fitts) */}
-        <div className="absolute right-4 bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-[450]">
-          <ExtendedFab icon="add" size="medium" onClick={() => navigate('/reportar')}>
+        <div className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[450]">
+          <ExtendedFab icon="add" onClick={() => navigate('/reportar')}>
             Reportar problema
           </ExtendedFab>
         </div>

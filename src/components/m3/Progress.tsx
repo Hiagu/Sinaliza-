@@ -1,13 +1,13 @@
 /**
  * Indicadores M3 Expressive.
- * LoadingIndicator: forma que gira e muda de contorno (substitui o spinner circular para esperas curtas).
+ * LoadingIndicator: forma de 38dp em conteiner de 48dp que gira e muda de contorno (esperas curtas).
  * LinearProgress: trilho com folga de 4dp e ponto de parada no fim (stop indicator).
  */
 export function LoadingIndicator({ label = 'Carregando…', inline = false }: { label?: string; inline?: boolean }) {
   return (
     <div role="status" className={`flex items-center gap-3 text-on-surface-variant ${inline ? '' : 'justify-center p-8'}`}>
       <span className="grid size-12 place-items-center" aria-hidden="true">
-        <span className="snz-loading size-9 bg-primary" />
+        <span className="snz-loading size-[38px] bg-primary" />
       </span>
       <span className="type-body-large">{label}</span>
     </div>

@@ -41,6 +41,12 @@
   --color-inverse-primary: var(--md-sys-color-inverse-primary);
   --color-scrim: var(--md-sys-color-scrim);
 
+  /* ---------- Layout: classes de tamanho de janela M3 (compact < 600, medium, expanded, large, extra-large) ---------- */
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 840px;
+  --breakpoint-lg: 1200px;
+  --breakpoint-xl: 1600px;
+
   /* ---------- Tipografia ---------- */
   --font-sans: 'Roboto', system-ui, sans-serif;
 
@@ -141,3 +147,4 @@
 @media (prefers-reduced-motion: reduce) {
   .snz-loading { animation: none; border-radius: 30%; opacity: 0.8; }
 }
+@keyframes snz-dialog-in { from { transform: scale(0.92); opacity: 0; } }
