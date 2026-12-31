@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button } from '../../components/m3/Button';
 import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
 import type { Report } from '../../types';
@@ -27,11 +27,14 @@ export function SupportButton({ report, onDone, className = '' }: { report: Repo
 
   return (
     <div className={className}>
-      <Button variant={done ? 'secondary' : 'primary'} className="w-full" disabled={done || busy} onClick={support}>
-        <span aria-hidden="true">{done ? '✓' : '👀'}</span>
+      <Button variant={done ? 'tonal' : 'filled'} size="m" fullWidth icon={done ? 'check' : 'visibility'} disabled={done || busy} onClick={support}>
         {done ? 'Você já apoiou este relato' : 'Também vi isso'}
       </Button>
-      {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 type-body-large text-error">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
