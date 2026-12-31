@@ -64,9 +64,11 @@ function toReport(row: ReportRow, toUrl: PathToUrl): Report {
   };
 }
 
-function check<T>(res: { data: T; error: { message: string } | null }): T {
+function check<T>(res: { data: T; error: { message: string; code?: string } | null }): T {
   if (res.error) {
     if (isNetworkFailure(res.error)) throw new OfflineError();
+    // P0001 = "raise exception" das nossas funcoes no banco: mensagem escrita para a pessoa, em portugues
+    if (res.error.code === 'P0001') throw new AppError(res.error.message);
     throw new Error(res.error.message);
   }
   return res.data;
