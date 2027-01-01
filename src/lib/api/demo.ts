@@ -28,7 +28,9 @@ function seedReports(): Report[] {
   const statuses: Status[] = ['recebido', 'recebido', 'em_analise', 'resolvido'];
   for (const m of MUNICIPALITIES) {
     for (let i = 0; i < 60; i++) {
-      const n = m.neighborhoods[Math.floor(rnd() * m.neighborhoods.length)];
+      // Sorteio proporcional aos moradores: bairros grandes (como o Centro) tem mais relatos
+      let pick = rnd() * m.neighborhoods.reduce((sum, x) => sum + (x.population ?? 0), 0);
+      const n = m.neighborhoods.find((x) => (pick -= x.population ?? 0) < 0) ?? m.neighborhoods[0];
       // Ponto sorteado perto do centro do bairro, mas sempre dentro do contorno oficial
       let pt = n.center;
       for (let t = 0; t < 60; t++) {
@@ -77,7 +79,7 @@ function seedReports(): Report[] {
   return out;
 }
 
-const SEED_VERSION = 'piripiri-4';
+const SEED_VERSION = 'piripiri-5';
 
 async function ensureSeeded() {
   if ((await idb.get<string | boolean>('meta', 'seeded')) === SEED_VERSION) return;
