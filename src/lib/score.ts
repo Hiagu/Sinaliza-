@@ -1,5 +1,6 @@
 import type { Report } from '../types';
-import { getMunicipality } from './municipalities';
+import { computeEquity, type EquityInfo } from './equity';
+import { MUNICIPALITIES } from './municipalities';
 
 export const DENGUE_BONUS = 50;
 const DAY_MS = 86_400_000;
@@ -13,10 +14,27 @@ export interface ScoreBreakdown {
   equityWeight: number;
 }
 
+/**
+ * Pesos de equidade atuais, recalculados sempre que a lista completa de relatos e carregada
+ * (useReports). Ficam aqui para todas as telas usarem o mesmo numero no score.
+ */
+let equity = new Map<string, EquityInfo>();
+
+export function updateEquity(allReports: Report[]): void {
+  const mun = MUNICIPALITIES[0];
+  equity = computeEquity(
+    allReports.filter((r) => r.municipalityId === mun.id),
+    mun.neighborhoods,
+  );
+}
+
+export function equityInfo(neighborhood: string | null): EquityInfo | undefined {
+  return neighborhood ? equity.get(neighborhood) : undefined;
+}
+
 export function equityWeightFor(report: Pick<Report, 'municipalityId' | 'neighborhood'>): number {
-  const m = getMunicipality(report.municipalityId);
-  const n = m?.neighborhoods.find((x) => x.name === report.neighborhood);
-  return n?.equityWeight ?? 0;
+  if (report.municipalityId !== MUNICIPALITIES[0].id) return 0;
+  return equityInfo(report.neighborhood)?.weight ?? 0;
 }
 
 /**
