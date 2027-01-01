@@ -28,7 +28,7 @@ PWA em que o cidadão relata problemas urbanos (buracos, iluminação, lixo, ace
 | Código | Funcionalidade |
 | :--- | :--- |
 | RF11 | Mapa de calor ponderado por confirmações, pinos por prioridade e filtros combinados |
-| RF12 | Fila ordenada por `(confirmações × dias em aberto) + bônus dengue + peso de equidade`, com o cálculo à mostra |
+| RF12 | Fila ordenada por `(confirmações × dias em aberto) + bônus dengue + peso de equidade`, com o cálculo à mostra. O peso de equidade (0 a 30) vai para bairros que relatam abaixo da média da cidade em relatos por morador (Censo 2022), para a fila não favorecer só quem usa mais o app |
 | RF13 | Mudança de status restrita ao gestor; "Resolvido" exige foto do local corrigido |
 
 ## Stack (custo zero)
@@ -187,7 +187,7 @@ npm run localidade 2211001  # outro município, pelo código do IBGE
 | Dado | Fonte (gratuita) |
 |---|---|
 | Nome, UF e limite do município | IBGE — API de localidades e de malhas (`servicodados.ibge.gov.br`) |
-| Nomes oficiais dos 30 bairros | IBGE — Censo 2022, API SIDRA (tabela 9923) |
+| Nomes oficiais e população residente dos 30 bairros | IBGE — Censo 2022, API SIDRA (tabela 9923) |
 | Área de cada bairro (para saber o bairro de um ponto) | IBGE — malha de bairros do Censo 2022 |
 | Ruas com nome (busca de local) | © colaboradores do OpenStreetMap (ODbL) |
 

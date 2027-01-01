@@ -45,8 +45,8 @@ describe('geofencing municipal', () => {
   });
   it('sem contornos, usa o centro de bairro mais proximo', () => {
     const m = { ...MUNICIPALITIES[0], neighborhoods: [
-      { name: 'Norte', center: { lat: -4.2, lng: -41.8 }, equityWeight: 0 },
-      { name: 'Sul', center: { lat: -4.3, lng: -41.8 }, equityWeight: 0 },
+      { name: 'Norte', center: { lat: -4.2, lng: -41.8 } },
+      { name: 'Sul', center: { lat: -4.3, lng: -41.8 } },
     ] };
     expect(nearestNeighborhood({ lat: -4.29, lng: -41.8 }, m)?.name).toBe('Sul');
   });

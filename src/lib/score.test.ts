@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeReport } from '../test/fixtures';
 import { MUNICIPALITIES } from './municipalities';
-import { DENGUE_BONUS, equityWeightFor, isContested, priorityScore, sortByPriority } from './score';
+import { DENGUE_BONUS, equityWeightFor, isContested, priorityScore, sortByPriority, updateEquity } from './score';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
@@ -17,10 +17,15 @@ describe('priorityScore', () => {
     expect(s.equityWeight).toBe(equityWeightFor(r));
     expect(s.total).toBe(15 + DENGUE_BONUS + s.equityWeight);
   });
-  it('le o peso de equidade do bairro cadastrado e usa 0 para bairro desconhecido', () => {
-    const centro = MUNICIPALITIES[0].neighborhoods.find((n) => n.name === 'Centro');
-    expect(equityWeightFor({ municipalityId: 'piripiri', neighborhood: 'Centro' })).toBe(centro?.equityWeight);
+  it('usa o peso de equidade calculado com todos os relatos da cidade', () => {
+    // Todos os relatos no Centro: os outros bairros de Piripiri relatam abaixo da media
+    const outro = MUNICIPALITIES[0].neighborhoods.find((n) => n.name !== 'Centro' && n.population)!.name;
+    updateEquity([makeReport({ neighborhood: 'Centro' }), makeReport({ neighborhood: 'Centro' })]);
+    expect(equityWeightFor({ municipalityId: 'piripiri', neighborhood: outro })).toBe(30);
+    expect(equityWeightFor({ municipalityId: 'piripiri', neighborhood: 'Centro' })).toBe(0);
     expect(equityWeightFor({ municipalityId: 'piripiri', neighborhood: 'Inexistente' })).toBe(0);
+    expect(equityWeightFor({ municipalityId: 'outro-municipio', neighborhood: outro })).toBe(0);
+    updateEquity([]);
   });
   it('conta no minimo 1 dia e zera relatos resolvidos', () => {
     expect(priorityScore(makeReport({ createdAt: now.toISOString() }), now).daysOpen).toBe(1);

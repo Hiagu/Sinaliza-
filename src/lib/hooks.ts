@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Report } from '../types';
 import { api } from './api';
 import { subscribeOutbox } from './outbox';
+import { updateEquity } from './score';
 import { showSnackbar } from './snackbar';
 import { friendlyError } from './errors';
 
@@ -20,7 +21,10 @@ export function useReports() {
   const [error, setError] = useState<string | null>(null);
   const refresh = useCallback(async (): Promise<boolean> => {
     try {
-      setReports(await api.listReports());
+      const list = await api.listReports();
+      // Peso de equidade usa todos os relatos (nunca a lista filtrada da tela)
+      updateEquity(list);
+      setReports(list);
       setError(null);
       return true;
     } catch (e) {

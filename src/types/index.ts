@@ -33,8 +33,8 @@ export interface Neighborhood {
   center: LatLng;
   /** Contorno oficial simplificado */
   polygon?: LatLng[];
-  /** Peso de equidade (0–30): bairros com menor acesso digital recebem mais */
-  equityWeight: number;
+  /** Moradores (IBGE, Censo 2022). Base do peso de equidade (ver lib/equity.ts) */
+  population?: number;
 }
 
 export interface Municipality {
