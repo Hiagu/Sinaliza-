@@ -1,7 +1,7 @@
 // Gera src/data/municipio.json com limites, bairros e ruas do municipio atendido.
 // Fontes (todas gratuitas):
 //  - IBGE API de localidades e malhas: nome, UF e contorno do municipio
-//  - IBGE API SIDRA (Censo 2022, tabela 9923): nomes e codigos oficiais dos bairros
+//  - IBGE API SIDRA (Censo 2022, tabela 9923): nomes, codigos e populacao residente dos bairros
 //  - IBGE malha de bairros do Censo 2022 (shapefile por UF): contornos dos bairros
 //  - OpenStreetMap (Overpass): ruas com nome, para a busca de local
 // Uso: npm run localidade [codigo_ibge]   (padrao: 2208403 = Piripiri-PI)
@@ -194,7 +194,12 @@ const munRing = (g.type === 'Polygon' ? (g.coordinates as Pt[][])[0] : (g.coordi
 
 const sidra = await getJson<Record<string, string>[]>(`https://apisidra.ibge.gov.br/values/t/9923/n102/in%20n6%20${IBGE_CODE}/v/allxp/p/last`);
 const officialNames = new Map<string, string>();
-for (const row of sidra.slice(1)) officialNames.set(row.D1C, row.D1N.replace(/ - .+ - [A-Z]{2}$/, ''));
+const population = new Map<string, number>();
+for (const row of sidra.slice(1)) {
+  officialNames.set(row.D1C, row.D1N.replace(/ - .+ - [A-Z]{2}$/, ''));
+  // V = populacao residente (pessoas); "-" ou "X" quando o IBGE nao divulga
+  if (/^\d+$/.test(row.V)) population.set(row.D1C, Number(row.V));
+}
 console.log(`SIDRA: ${officialNames.size} bairros oficiais`);
 
 const zipRes = await fetch(BAIRROS_URL(uf), { headers: UA });
@@ -216,8 +221,8 @@ const neighborhoods = dbf
       name: shortName(officialName),
       officialName,
       center: interiorPoint(outer),
-      /** Peso de equidade (0–30). Sem dado oficial por bairro ainda: comeca neutro e a prefeitura ajusta. */
-      equityWeight: 0,
+      /** Moradores (Censo 2022): base do peso de equidade, calculado no app pelos relatos por morador */
+      population: population.get(row.CD_BAIRRO),
       polygon: toLatLng(simplify(outer, 0.00004)),
       raw: outer,
     };
