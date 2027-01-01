@@ -83,7 +83,11 @@ export function PriorityQueue({
               <p className="mt-3 rounded-corner-md bg-surface-container-highest px-3 py-2 type-body-large text-on-surface">
                 <strong className="type-body-large-emphasized">Prioridade {s.total}</strong> = ({s.confirmations} {s.confirmations === 1 ? 'pessoa' : 'pessoas'} × {s.daysOpen} {s.daysOpen === 1 ? 'dia' : 'dias'})
                 {s.dengueBonus ? ` + ${s.dengueBonus} dengue` : ''}
-                {s.equityWeight ? ` + ${s.equityWeight} equidade` : ''}
+                {s.equityWeight ? (
+                  <span title="Bairro relata pouco para o número de moradores (Censo 2022)"> + {s.equityWeight} equidade</span>
+                ) : (
+                  ''
+                )}
               </p>
             </button>
             <div className="mt-3 flex flex-wrap gap-2">
