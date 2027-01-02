@@ -186,9 +186,14 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const paths = [row.photo_far_path, row.photo_near_path].filter((p) => p !== null);
       const from = row.photo_status === 'pendente' ? PENDING : BUCKET;
       if (decision === 'recusada') {
-        if (paths.length) check(await sb.storage.from(from).remove(paths));
+        // Apaga das duas areas: uma liberacao interrompida pode ter deixado parte ja publica
+        if (paths.length) for (const bucket of [PENDING, BUCKET]) check(await sb.storage.from(bucket).remove(paths));
       } else if (from === PENDING) {
-        for (const path of paths) check(await sb.storage.from(PENDING).move(path, path, { destinationBucket: BUCKET }));
+        for (const path of paths) {
+          const { error } = await sb.storage.from(PENDING).move(path, path, { destinationBucket: BUCKET });
+          // Nova tentativa depois de uma falha no meio: o arquivo ja pode ter sido movido
+          if (error && !/not.?found|already exists|duplicate/i.test(error.message)) check({ data: null, error });
+        }
       }
       check(
         await sb
