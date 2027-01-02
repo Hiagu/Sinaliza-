@@ -17,8 +17,9 @@ export interface GuideStep {
 export const GUIDE: GuideStep[] = [
   {
     icon: 'map',
-    title: 'O mapa',
+    title: 'A tela inicial e o mapa',
     text: [
+      'A tela inicial mostra os problemas abertos e os avisos sobre os seus relatos. Toque em “Ver no mapa” para ver onde eles estão.',
       'Cada marcador é um problema que alguém avisou. Os círculos com número juntam vários problemas perto um do outro: toque neles para aproximar.',
       'Problemas já consertados aparecem com um sinal de “feito” por 30 dias e depois saem do mapa.',
       'Use “Abertos”, “Resolvidos” e “Bairro” para escolher o que aparece. O botão “Atualizar” busca os avisos mais novos.',
@@ -27,7 +28,7 @@ export const GUIDE: GuideStep[] = [
   {
     icon: 'add',
     title: '1. Toque em “Reportar problema”',
-    text: ['O botão azul fica no canto de baixo do mapa. Em seguida, escolha o tipo de problema: buraco, luz apagada, lixo, calçada, dengue ou outro.'],
+    text: ['O botão grande fica embaixo da tela inicial. Em seguida, escolha o tipo de problema: buraco, luz apagada, lixo, calçada, dengue ou outro.'],
   },
   {
     icon: 'photo_camera',
@@ -58,7 +59,7 @@ export const GUIDE: GuideStep[] = [
   {
     icon: 'search',
     title: 'Acompanhe o conserto',
-    text: ['Digite o protocolo na busca da tela inicial para ver em que pé está:'],
+    text: ['Abra “Meus relatos”, na tela inicial, para ver em que pé está:'],
     statuses: true,
   },
   {
@@ -66,7 +67,8 @@ export const GUIDE: GuideStep[] = [
     title: 'Seus dados',
     text: [
       'Não pedimos nome, telefone nem CPF.',
-      'A foto, o local e o texto que você enviar ficam visíveis no mapa para todo mundo.',
+      'O local e o texto que você enviar ficam visíveis para todo mundo.',
+      'A foto só aparece depois que a Prefeitura conferir.',
     ],
   },
 ];

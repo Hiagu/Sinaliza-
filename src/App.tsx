@@ -2,16 +2,18 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { LoadingIndicator } from './components/m3/Progress';
 import { SnackbarHost } from './components/m3/Snackbar';
-import Help from './features/citizen/Help';
-import Privacy from './features/citizen/Privacy';
-import PublicMap from './features/citizen/PublicMap';
-import ReportWizard from './features/citizen/ReportWizard';
-import Tracking from './features/citizen/Tracking';
+import Home from './features/citizen/Home';
 import { startAutoSync } from './lib/outbox';
 import { showSnackbar } from './lib/snackbar';
 import { useScrollTopOnNavigate } from './lib/useScrollTopOnNavigate';
 
-// RNF03: painel do gestor e mapa de calor fora do bundle inicial do cidadao
+// RNF03: so a tela inicial entra no primeiro carregamento; o resto vem quando for aberto (e fica no cache offline)
+const PublicMap = lazy(() => import('./features/citizen/PublicMap'));
+const Help = lazy(() => import('./features/citizen/Help'));
+const MyReports = lazy(() => import('./features/citizen/MyReports'));
+const Privacy = lazy(() => import('./features/citizen/Privacy'));
+const ReportWizard = lazy(() => import('./features/citizen/ReportWizard'));
+const Tracking = lazy(() => import('./features/citizen/Tracking'));
 const ManagerApp = lazy(() => import('./features/manager/ManagerApp'));
 
 export default function App() {
@@ -24,22 +26,19 @@ export default function App() {
 
   return (
     <>
-      <Routes>
-        <Route path="/" element={<PublicMap />} />
-        <Route path="/reportar" element={<ReportWizard />} />
-        <Route path="/protocolo/:code" element={<Tracking />} />
-        <Route path="/privacidade" element={<Privacy />} />
-        <Route path="/ajuda" element={<Help />} />
-        <Route
-          path="/gestor"
-          element={
-            <Suspense fallback={<LoadingIndicator label="Carregando painel…" />}>
-              <ManagerApp />
-            </Suspense>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<LoadingIndicator label="Carregando…" />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/mapa" element={<PublicMap />} />
+          <Route path="/reportar" element={<ReportWizard />} />
+          <Route path="/protocolo/:code" element={<Tracking />} />
+          <Route path="/meus-relatos" element={<MyReports />} />
+          <Route path="/privacidade" element={<Privacy />} />
+          <Route path="/ajuda" element={<Help />} />
+          <Route path="/gestor" element={<ManagerApp />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
       <SnackbarHost />
     </>
   );

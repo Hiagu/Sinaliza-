@@ -15,6 +15,7 @@ import { useOnline } from '../../lib/hooks';
 import { submitReport } from '../../lib/outbox';
 import { markOwnReport } from '../../lib/ownReports';
 import { generateProtocol } from '../../lib/protocol';
+import { redactPersonalData } from '../../lib/redact';
 import type { CategoryId, Report } from '../../types';
 import { Confirmation } from './Confirmation';
 import { placeLabel } from '../../lib/place';
@@ -66,6 +67,7 @@ export default function ReportWizard() {
 
   // Depois de enviado, voltar nao reabre o formulario: leva ao mapa
   const resultStep = useRef(step);
+  const sending = useRef(false);
   useEffect(() => {
     if (result && step !== resultStep.current) navigate('/', { replace: true });
   }, [result, step, navigate]);
@@ -111,7 +113,9 @@ export default function ReportWizard() {
   }
 
   async function submit() {
-    if (!category || !location) return;
+    // A ref vale na hora: toques repetidos antes de o botao desabilitar nao criam copias
+    if (!category || !location || sending.current) return;
+    sending.current = true;
     setSubmitting(true);
     setError(null);
     const protocol = generateProtocol();
@@ -124,7 +128,7 @@ export default function ReportWizard() {
         municipalityId: location.municipality.id,
         neighborhood: location.neighborhood,
         street: location.street,
-        description: description.trim().slice(0, MAX_DESCRIPTION),
+        description: redactPersonalData(description.trim().slice(0, MAX_DESCRIPTION)),
         photoFar,
         photoNear,
         createdAt: new Date().toISOString(),
@@ -136,6 +140,7 @@ export default function ReportWizard() {
       setError(friendlyError(e, 'Não foi possível enviar. Tente de novo.'));
     } finally {
       setSubmitting(false);
+      sending.current = false;
     }
   }
 
@@ -147,7 +152,7 @@ export default function ReportWizard() {
         <TopAppBar
           title={duplicates.length ? 'Já relataram aqui perto' : TITLES[step - 1]}
           titleRef={titleRef}
-          leading={<IconButton icon="arrow_back" label={step === 1 && !duplicates.length ? 'Voltar ao mapa' : 'Voltar'} onClick={back} />}
+          leading={<IconButton icon="arrow_back" label={step === 1 && !duplicates.length ? 'Voltar ao início' : 'Voltar'} onClick={back} />}
         >
           <div className="space-y-2 px-4 pb-3">
             <p className="type-body-large text-on-surface-variant">
@@ -192,10 +197,10 @@ export default function ReportWizard() {
 
         {step === 2 && (
           <>
-            <p className="type-body-large text-on-surface-variant">Relatos com foto são resolvidos mais rápido. As fotos são opcionais.</p>
+            <p className="type-body-large text-on-surface-variant">A foto ajuda a equipe a achar o problema. Ela é opcional.</p>
             <p className="flex gap-3 rounded-corner-lg bg-secondary-container p-4 type-body-large text-on-secondary-container">
               <Icon name="visibility" />
-              As fotos ficam públicas no mapa. Evite rostos, placas de carro e números de casa.
+              A foto só aparece para todos depois que a Prefeitura conferir. Evite rostos e placas: dá para borrar depois de escolher.
             </p>
             <PhotoCard title="Foto de longe" hint="Mostre a rua ou um ponto de referência." icon="map" value={photoFar} onChange={setPhotoFar} />
             <PhotoCard title="Foto de perto" hint="Mostre bem o problema." icon="photo_camera" value={photoNear} onChange={setPhotoNear} />

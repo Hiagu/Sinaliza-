@@ -12,6 +12,8 @@ import { getCategory } from '../../lib/categories';
 import { getMunicipality } from '../../lib/municipalities';
 import { outbox } from '../../lib/outbox';
 import { normalizeProtocol } from '../../lib/protocol';
+import { publicPhoto } from '../../lib/moderation';
+import { FlagPhoto, PhotoNotice } from './PhotoNotice';
 import { placeLabel } from '../../lib/place';
 import type { Report, ReportDraft } from '../../types';
 import { ResolutionCheck } from './ResolutionCheck';
@@ -76,8 +78,8 @@ export default function Tracking() {
           <Link
             to="/"
             className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant"
-            aria-label="Voltar ao mapa"
-            title="Voltar ao mapa"
+            aria-label="Voltar ao início"
+            title="Voltar ao início"
           >
             <Icon name="arrow_back" />
           </Link>
@@ -119,7 +121,7 @@ export default function Tracking() {
               {error ?? 'Confira se o número está certo. Se você acabou de enviar, espere um pouco e tente de novo.'}
             </p>
             <Link to="/" className={buttonClasses({ variant: 'tonal', size: 's' })}>
-              Voltar ao mapa
+              Voltar ao início
             </Link>
           </Card>
         )}
@@ -131,13 +133,16 @@ export default function Tracking() {
               <StatusBadge status={report.status} />
             </div>
 
-            {(report.photoNearUrl || report.photoFarUrl) && report.status !== 'resolvido' && (
+            <PhotoNotice report={report} />
+
+            {publicPhoto(report) && report.status !== 'resolvido' && (
               <img
-                src={report.photoNearUrl ?? report.photoFarUrl ?? ''}
+                src={publicPhoto(report)!}
                 alt={`Foto do problema: ${getCategory(report.category).label}`}
                 className="aspect-video w-full rounded-corner-xl object-cover"
               />
             )}
+            {publicPhoto(report) && <FlagPhoto report={report} onDone={() => void load()} />}
 
             <Card>
               <dl className="grid grid-cols-2 gap-4 p-4">
@@ -166,7 +171,7 @@ export default function Tracking() {
               <section>
                 <h2 className="mb-1 type-title-medium-emphasized">O que a pessoa contou</h2>
                 {/* Texto do usuario renderizado como texto puro (escape padrao do React) */}
-                <p className="type-body-large whitespace-pre-line">{report.description}</p>
+                <p className="type-body-large whitespace-pre-line wrap-anywhere">{report.description}</p>
               </section>
             )}
 

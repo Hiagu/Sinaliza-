@@ -11,7 +11,7 @@ export default function Help() {
     <div className="mx-auto min-h-dvh max-w-xl bg-surface">
       <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex h-16 items-center gap-1 px-1">
-          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao mapa" title="Voltar ao mapa">
+          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao início" title="Voltar ao início">
             <Icon name="arrow_back" />
           </Link>
           <h1 className="type-title-large-emphasized">Como usar</h1>

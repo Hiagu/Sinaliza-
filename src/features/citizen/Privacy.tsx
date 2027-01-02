@@ -18,7 +18,8 @@ const SECTIONS: { icon: IconName; title: string; items: string[] }[] = [
     title: 'O que fica público',
     items: [
       'Tipo de problema, ponto no mapa, bairro, data e situação.',
-      'As fotos e o texto que você enviar podem ser vistos por qualquer pessoa no mapa.',
+      'O texto que você enviar pode ser visto por qualquer pessoa.',
+      'As fotos só ficam públicas depois que a Prefeitura conferir. Fotos recusadas são apagadas.',
       'A quantidade de apoios “Também vi isso” e de respostas “Ficou bom” ou “Voltou”.',
     ],
   },
@@ -54,7 +55,7 @@ export default function Privacy() {
     <div className="mx-auto min-h-dvh max-w-xl bg-surface">
       <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex h-16 items-center gap-1 px-1">
-          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao mapa" title="Voltar ao mapa">
+          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao início" title="Voltar ao início">
             <Icon name="arrow_back" />
           </Link>
           <h1 className="type-title-large-emphasized">Privacidade</h1>
