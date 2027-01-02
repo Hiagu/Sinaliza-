@@ -20,8 +20,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#ffffff',
-        theme_color: '#0b57d0',
+        background_color: '#fff8f1',
+        theme_color: '#34489e',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
@@ -30,8 +30,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Filtro de fotos (TensorFlow e modelo): so baixa quando a pessoa chega a etapa da foto
+        globIgnores: ['**/{core,model.min,mobilenet_v2,group1-shard1of1.min}-*.js'],
         navigateFallback: '/index.html',
         runtimeCaching: [
+          {
+            // Filtro de fotos: guardado depois do primeiro uso, para funcionar sem internet
+            urlPattern: /\/assets\/(core|model\.min|mobilenet_v2|group1-shard1of1\.min)-.*\.js$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'filtro-fotos', expiration: { maxEntries: 8 } },
+          },
           {
             // Tiles do OpenStreetMap: cache limitado para uso offline basico
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/,
