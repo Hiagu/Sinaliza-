@@ -1,10 +1,10 @@
 // Material Symbols (Google, Apache 2.0) — estilo Rounded, peso 400. SVGs locais, sem CDN.
 // Guardamos so o atributo `d` do <path>: renderizado como atributo React ou em HTML de constantes do app.
-import removeRoadSvg from '@material-symbols/svg-400/rounded/remove_road.svg?raw';
-import lightbulbSvg from '@material-symbols/svg-400/rounded/lightbulb.svg?raw';
-import deleteSvg from '@material-symbols/svg-400/rounded/delete.svg?raw';
-import accessibleSvg from '@material-symbols/svg-400/rounded/accessible.svg?raw';
-import pestControlSvg from '@material-symbols/svg-400/rounded/pest_control.svg?raw';
+import removeRoadSvg from '@material-symbols/svg-400/rounded/remove_road-fill.svg?raw';
+import lightbulbSvg from '@material-symbols/svg-400/rounded/lightbulb-fill.svg?raw';
+import deleteSvg from '@material-symbols/svg-400/rounded/delete-fill.svg?raw';
+import accessibleSvg from '@material-symbols/svg-400/rounded/accessible-fill.svg?raw';
+import pestControlSvg from '@material-symbols/svg-400/rounded/pest_control-fill.svg?raw';
 import errorSvg from '@material-symbols/svg-400/rounded/error.svg?raw';
 import inboxSvg from '@material-symbols/svg-400/rounded/inbox.svg?raw';
 import manageSearchSvg from '@material-symbols/svg-400/rounded/manage_search.svg?raw';
@@ -26,7 +26,6 @@ import mapSvg from '@material-symbols/svg-400/rounded/map.svg?raw';
 import visibilitySvg from '@material-symbols/svg-400/rounded/visibility.svg?raw';
 import thumbUpSvg from '@material-symbols/svg-400/rounded/thumb_up.svg?raw';
 import thumbDownSvg from '@material-symbols/svg-400/rounded/thumb_down.svg?raw';
-import localFireDepartmentSvg from '@material-symbols/svg-400/rounded/local_fire_department.svg?raw';
 import warningSvg from '@material-symbols/svg-400/rounded/warning.svg?raw';
 import undoSvg from '@material-symbols/svg-400/rounded/undo.svg?raw';
 import logoutSvg from '@material-symbols/svg-400/rounded/logout.svg?raw';
@@ -35,7 +34,6 @@ import thermostatSvg from '@material-symbols/svg-400/rounded/thermostat.svg?raw'
 import wifiOffSvg from '@material-symbols/svg-400/rounded/wifi_off.svg?raw';
 import cloudUploadSvg from '@material-symbols/svg-400/rounded/cloud_upload.svg?raw';
 import scheduleSvg from '@material-symbols/svg-400/rounded/schedule.svg?raw';
-import chatSvg from '@material-symbols/svg-400/rounded/chat.svg?raw';
 import shieldSvg from '@material-symbols/svg-400/rounded/shield.svg?raw';
 import infoSvg from '@material-symbols/svg-400/rounded/info.svg?raw';
 import chevronRightSvg from '@material-symbols/svg-400/rounded/chevron_right.svg?raw';
@@ -84,7 +82,6 @@ export const ICONS = {
   visibility: pathOf(visibilitySvg),
   thumb_up: pathOf(thumbUpSvg),
   thumb_down: pathOf(thumbDownSvg),
-  local_fire_department: pathOf(localFireDepartmentSvg),
   warning: pathOf(warningSvg),
   undo: pathOf(undoSvg),
   logout: pathOf(logoutSvg),
@@ -93,7 +90,6 @@ export const ICONS = {
   wifi_off: pathOf(wifiOffSvg),
   cloud_upload: pathOf(cloudUploadSvg),
   schedule: pathOf(scheduleSvg),
-  chat: pathOf(chatSvg),
   shield: pathOf(shieldSvg),
   info: pathOf(infoSvg),
   chevron_right: pathOf(chevronRightSvg),

@@ -1,12 +1,12 @@
 // Gera os icones PNG da PWA sem dependencias externas (zlib nativo do Node).
 // Executado direto pelo Node 24 (remocao de tipos nativa): npm run icons
-// Desenha um pino de mapa branco sobre fundo azul.
+// Desenha um pino de mapa branco sobre fundo anil.
 import { deflateSync } from 'node:zlib';
 import { writeFileSync } from 'node:fs';
 
 type Rgb = [number, number, number];
 
-const BG: Rgb = [11, 87, 208];
+const BG: Rgb = [52, 72, 158];
 const FG: Rgb = [255, 255, 255];
 
 function crc32(buf: Buffer): number {

@@ -11,8 +11,20 @@ import {
   TonalPalette,
 } from '@material/material-color-utilities';
 
-/** Azul institucional do Sinaliza (cor-semente). Fidelity preserva o croma da marca. */
-const SEED = '#0b57d0';
+/** Anil do Sinaliza (cor-semente). Fidelity preserva o croma da marca. */
+const SEED = '#34489e';
+
+/** Fundos creme: os papeis neutros saem desta paleta, nos tons padrao do Material 3. */
+const CREAM = { hue: 90, chroma: 12 };
+
+// papel: [tom no claro, tom no escuro]
+const SURFACES: Record<string, [number, number]> = {
+  surface: [98, 6], surfaceDim: [87, 6], surfaceBright: [98, 24], surfaceVariant: [90, 30],
+  surfaceContainerLowest: [100, 4], surfaceContainerLow: [96, 10], surfaceContainer: [94, 12],
+  surfaceContainerHigh: [92, 17], surfaceContainerHighest: [90, 22],
+  onSurface: [10, 90], onSurfaceVariant: [30, 80], outline: [50, 60], outlineVariant: [80, 30],
+  inverseSurface: [20, 90], inverseOnSurface: [95, 20],
+};
 
 /** Cores-base das categorias; sao harmonizadas com a semente para conviver no mesmo tema. */
 const CATEGORIES: Record<string, string> = {
@@ -44,10 +56,14 @@ function scheme(isDark: boolean): DynamicScheme {
 
 function block(isDark: boolean): string {
   const s = scheme(isDark);
+  const cream = TonalPalette.fromHueAndChroma(CREAM.hue, CREAM.chroma);
   const lines: string[] = [];
   for (const role of ROLES) {
     const dc = (colors as unknown as Record<string, () => { getArgb(s: DynamicScheme): number }>)[role]();
-    lines.push(`  --md-sys-color-${kebab(role)}: ${hexFromArgb(dc.getArgb(s))};`);
+    const tones = SURFACES[role];
+    // No claro, o botao principal usa exatamente o anil escolhido
+    const argb = role === 'primary' && !isDark ? argbFromHex(SEED) : tones ? cream.tone(tones[isDark ? 1 : 0]) : dc.getArgb(s);
+    lines.push(`  --md-sys-color-${kebab(role)}: ${hexFromArgb(argb)};`);
   }
   // Cores personalizadas (convencao M3 de "custom colors"): cor, on, container, on-container
   const seed = argbFromHex(SEED);
