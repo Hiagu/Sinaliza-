@@ -1,12 +1,20 @@
+import { useState } from 'react';
 import { Timeline } from '../../components/Timeline';
 import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
 import { Button } from '../../components/m3/Button';
+import { ConfirmDialog } from '../../components/m3/ConfirmDialog';
 import { formatDate } from '../../lib/format';
 import { placeLabel } from '../../lib/place';
 import { isContested, urgency, URGENCY_LABEL } from '../../lib/score';
 import type { Report } from '../../types';
 import { PhotoReview } from './PhotoReview';
 import { Reasons } from './UrgencyBoard';
+
+const CONFIRM = {
+  analisar: { title: 'Marcar como em andamento?', label: 'Confirmar', text: 'O morador verá que a Prefeitura está cuidando do problema.' },
+  reabrir: { title: 'Reabrir este relato?', label: 'Reabrir', text: 'Ele volta para a fila e a foto do conserto deixa de valer.' },
+  apagar: { title: 'Apagar o texto?', label: 'Apagar', text: 'O texto que a pessoa escreveu é apagado de vez.' },
+} as const;
 
 /** Ficha do relato: tudo sobre ele e as acoes do gestor no mesmo lugar (RF12). */
 export function ReportRecord({
@@ -24,6 +32,8 @@ export function ReportRecord({
   onClearText: (r: Report) => void;
   onReviewed: () => void;
 }) {
+  const [asking, setAsking] = useState<keyof typeof CONFIRM | null>(null);
+  const confirmed = { analisar: onAnalyze, reabrir: onReopen, apagar: onClearText };
   const pending = r.photoStatus === 'pendente' || r.photoReports > 0;
   const photos = [
     // Foto ainda em analise aparece no bloco de analise, logo abaixo
@@ -50,7 +60,7 @@ export function ReportRecord({
 
       <div className="flex flex-wrap gap-2">
         {r.status === 'recebido' && (
-          <Button variant="tonal" icon="manage_search" onClick={() => onAnalyze(r)}>
+          <Button variant="tonal" icon="manage_search" onClick={() => setAsking('analisar')}>
             Em andamento
           </Button>
         )}
@@ -60,7 +70,7 @@ export function ReportRecord({
           </Button>
         )}
         {r.status === 'resolvido' && (
-          <Button variant="outlined" icon="undo" onClick={() => onReopen(r)}>
+          <Button variant="outlined" icon="undo" onClick={() => setAsking('reabrir')}>
             Reabrir
           </Button>
         )}
@@ -100,13 +110,25 @@ export function ReportRecord({
       {r.description && (
         <div>
           <p className="type-body-large whitespace-pre-line wrap-anywhere">{r.description}</p>
-          <Button variant="text" icon="shield" onClick={() => onClearText(r)}>
+          <Button variant="text" icon="shield" onClick={() => setAsking('apagar')}>
             Apagar texto impróprio
           </Button>
         </div>
       )}
 
       <Timeline report={r} />
+
+      {asking && (
+        <ConfirmDialog
+          open
+          title={CONFIRM[asking].title}
+          confirmLabel={CONFIRM[asking].label}
+          onConfirm={() => confirmed[asking](r)}
+          onClose={() => setAsking(null)}
+        >
+          {CONFIRM[asking].text}
+        </ConfirmDialog>
+      )}
     </div>
   );
 }

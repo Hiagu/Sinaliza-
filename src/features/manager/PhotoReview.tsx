@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../components/m3/Button';
+import { ConfirmDialog } from '../../components/m3/ConfirmDialog';
 import { SelectField } from '../../components/m3/TextField';
 import { api } from '../../lib/api';
 import { friendlyError } from '../../lib/errors';
@@ -11,6 +12,7 @@ import type { Report } from '../../types';
 export function PhotoReview({ report, onDone }: { report: Report; onDone: () => void }) {
   const [reason, setReason] = useState(REFUSAL_REASONS[0]);
   const [busy, setBusy] = useState(false);
+  const [refusing, setRefusing] = useState(false);
   const urls = [report.photoFarUrl, report.photoNearUrl].filter((u) => u !== null);
 
   async function review(decision: 'liberada' | 'recusada') {
@@ -47,13 +49,22 @@ export function PhotoReview({ report, onDone }: { report: Report; onDone: () => 
         ))}
       </SelectField>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outlined" size="m" icon="close" disabled={busy} onClick={() => void review('recusada')}>
+        <Button variant="outlined" size="m" icon="close" disabled={busy} onClick={() => setRefusing(true)}>
           Recusar
         </Button>
         <Button size="m" icon="check" disabled={busy} onClick={() => void review('liberada')}>
           {report.photoStatus === 'liberada' ? 'Manter' : 'Liberar'}
         </Button>
       </div>
+      <ConfirmDialog
+        open={refusing}
+        title="Recusar a foto?"
+        confirmLabel="Recusar"
+        onConfirm={() => void review('recusada')}
+        onClose={() => setRefusing(false)}
+      >
+        A foto é apagada de vez e a pessoa vê o motivo: {reason}.
+      </ConfirmDialog>
     </div>
   );
 }
