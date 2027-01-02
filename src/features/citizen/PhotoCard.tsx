@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import { Icon } from '../../components/Icon';
 import { Button, buttonClasses } from '../../components/m3/Button';
 import { LoadingIndicator } from '../../components/m3/Progress';
@@ -59,6 +59,12 @@ export function PhotoCard({
     }
   }
 
+  /** Limpa o campo: escolher o mesmo arquivo de novo (apos um erro) tambem dispara a conferencia. */
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    void handle(e.target.files?.[0]);
+    e.target.value = '';
+  }
+
   return (
     <div className="rounded-corner-xl border border-outline-variant bg-surface-container-low p-4">
       <div className="mb-4 flex items-start gap-3">
@@ -87,12 +93,12 @@ export function PhotoCard({
             <Icon name="photo_camera" />
             Câmera
           </label>
-          <input id={`${id}-cam`} type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} />
+          <input id={`${id}-cam`} type="file" accept="image/*" capture="environment" className="sr-only" onChange={pick} />
           <label htmlFor={`${id}-gal`} className={`${buttonClasses({ variant: 'tonal', size: 'm' })} cursor-pointer has-[+input:focus-visible]:outline-3 has-[+input:focus-visible]:outline-primary`}>
             <Icon name="image" />
             Galeria
           </label>
-          <input id={`${id}-gal`} type="file" accept="image/*" className="sr-only" onChange={(e) => void handle(e.target.files?.[0])} />
+          <input id={`${id}-gal`} type="file" accept="image/*" className="sr-only" onChange={pick} />
         </div>
       )}
       {busy && <LoadingIndicator inline label="Conferindo a foto…" />}
