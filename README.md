@@ -1,195 +1,216 @@
+<div align="center">
+
+<img src="public/favicon.svg" alt="" width="56">
+
 # Sinaliza
 
-**Zeladoria urbana colaborativa para municípios de pequeno e médio porte.**
+**Zeladoria urbana para municípios de pequeno e médio porte**
 
-PWA em que o cidadão relata problemas urbanos (buracos, iluminação, lixo, acessibilidade, focos de dengue…) **sem login e sem dados pessoais**, acompanha a solução por um protocolo anônimo e valida o conserto. O gestor público prioriza com um mapa de calor e uma fila de prioridade transparente.
+O morador avisa o problema da rua. A Prefeitura resolve e mostra o conserto.
 
-> Hackathon Individual IFPI — Cidades Inteligentes · Autor: Hiago Medeiros Correia
+![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-34489e)
+![Gratuito](https://img.shields.io/badge/100%25-gratuito-2e7d32)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Material 3](https://img.shields.io/badge/Material%203-6750a4?logo=materialdesign&logoColor=white)
 
-## Funcionalidades
+[Introdução](#introdução) &nbsp;|&nbsp; [Como funciona](#como-funciona) &nbsp;|&nbsp; [Telas](#telas) &nbsp;|&nbsp; [Experiência](#design-e-experiência) &nbsp;|&nbsp; [Segurança](#segurança) &nbsp;|&nbsp; [Como rodar](#como-rodar)
 
-### Cidadão (acesso livre, sem login)
+</div>
 
-| Código | Funcionalidade |
+---
+
+## Introdução
+
+Um buraco, um poste apagado, um monte de lixo. Quem passa vê, mas nem sempre sabe a quem avisar, e quase nunca fica sabendo se alguém fez algo.
+
+O **Sinaliza** fecha esse ciclo: o morador avisa em **4 passos, sem cadastro**, acompanha por um protocolo e confirma se o conserto ficou bom. A Prefeitura recebe uma fila organizada por urgência. É o projeto do **Hackathon Individual do IFPI, tema Cidades Inteligentes**.
+
+> [!TIP]
+> Feito para municípios de pequeno e médio porte, com ferramentas **100% gratuitas**. **Piripiri (PI)** é a cidade piloto.
+
+### O que o diferencia
+
+| Diferencial | Na prática |
 | :--- | :--- |
-| RF01 | Registro guiado em 4 passos, com barra de progresso e botões ≥ 48px na zona do polegar |
-| RF02 | Categorias com ícone + palavra + cor |
-| RF03 | Fotos guiadas (de longe e de perto), câmera ou galeria, comprimidas no aparelho |
-| RF04 | GPS com pino confirmável e geofencing dos municípios atendidos, ou escolha manual |
-| RF05 | Descrição opcional por voz (Web Speech API, quando suportada) |
-| RF06 | Offline-first: sem internet o relato fica no aparelho e é enviado sozinho depois |
-| RF07 | Aviso amigável de relato parecido a até 30 m e apoio "Também vi isso" em 1 toque |
-| RF08 | Protocolo anônimo (`SNZ-XXXX-XXXX`) e compartilhamento via WhatsApp |
-| RF09 | Mapa público com agrupamento de pinos, filtros e busca por protocolo |
-| RF10 | Validação comunitária do fechamento com fotos Antes e Depois |
+| **Conserto com prova** | Só vira "resolvido" com foto, e o morador pode contestar |
+| **Foto verificada em duas etapas** | No aparelho e depois pelo gestor |
+| **Urgência justa e explicada** | Bairros que relatam pouco sobem na fila, com o motivo à mostra |
+| **Funciona sem internet** | O relato fica guardado e é enviado depois |
+| **Fácil para todos** | Tutorial, linguagem simples, relato por voz e nenhum cadastro |
+| **Sem relato repetido** | Avisa quando já existe um igual a até 30 metros |
 
-### Gestor (painel autenticado)
+## Como funciona
 
-| Código | Funcionalidade |
+```mermaid
+flowchart LR
+  A[Recebido] --> B[Em andamento] --> C[Resolvido com foto] --> D{Ficou bom?}
+  D -- sim --> E[Encerrado]
+  D -- não --> F[Contestado] --> A
+```
+
+| Morador | Gestor |
 | :--- | :--- |
-| RF11 | Mapa de calor ponderado por confirmações, pinos por prioridade e filtros combinados |
-| RF12 | Fila ordenada por `(confirmações × dias em aberto) + bônus dengue + peso de equidade`, com o cálculo à mostra. O peso de equidade (0 a 30) vai para bairros que relatam abaixo da média da cidade em relatos por morador (Censo 2022), para a fila não favorecer só quem usa mais o app |
-| RF13 | Mudança de status restrita ao gestor; "Resolvido" exige foto do local corrigido |
+| Relata em 4 passos, por texto ou voz | Vê a fila por urgência, com o motivo |
+| Apoia um relato com "Também vi isso" | Libera ou recusa cada foto |
+| Acompanha pelo protocolo | Consulta o mapa e o resumo por bairro |
+| É avisado de foto recusada ou conserto feito | Conclui o relato com foto do conserto |
+| Denuncia foto imprópria | Apaga texto impróprio |
+| Envia o protocolo pelo WhatsApp | Exporta em planilha (CSV) |
 
-## Stack (custo zero)
+### Urgência
 
-| Camada | Tecnologia |
+| Nível | Quando |
 | :--- | :--- |
-| Linguagem | TypeScript |
-| Interface / build | React 19 + Vite + Tailwind CSS 4 |
-| Design | Material 3 Expressive: cores geradas com `@material/material-color-utilities` (spec 2025), Roboto local, ícones Material Symbols |
-| PWA / offline | `vite-plugin-pwa` (Workbox) + IndexedDB |
-| Mapas | Leaflet + `leaflet.markercluster` + `leaflet.heat`, tiles OpenStreetMap |
-| Backend | Supabase (Postgres + PostGIS + Storage + RLS + Auth) |
-| Testes | Vitest |
-| Hospedagem | Netlify ou Cloudflare Pages |
+| **Resolver agora** | 10 pessoas ou mais, mais de 30 dias ou conserto contestado |
+| **Nesta semana** | 3 pessoas ou mais, ou mais de 7 dias |
+| **Pode esperar** | Os demais |
 
-## Como rodar localmente
+Foco de dengue, ou bairro que relata pouco para a sua população, sobe um nível.
 
-Requisitos: Node.js 24+.
+## Telas
+
+### Morador
+
+<table>
+<tr>
+<td align="center"><img src="docs/telas/tutorial.png" alt="Tutorial de boas-vindas no primeiro acesso" width="150"><br><sub><b>Primeiro acesso</b></sub></td>
+<td align="center"><img src="docs/telas/inicio.png" alt="Tela inicial com problemas abertos e o botão Reportar problema" width="150"><br><sub><b>Início</b></sub></td>
+<td align="center"><img src="docs/telas/tipo.png" alt="Escolha do tipo de problema" width="150"><br><sub><b>Tipo de problema</b></sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/telas/foto.png" alt="Foto borrada anexada ao relato" width="150"><br><sub><b>Foto</b></sub></td>
+<td align="center"><img src="docs/telas/acompanhar.png" alt="Andamento do relato pelo protocolo" width="150"><br><sub><b>Acompanhamento</b></sub></td>
+<td align="center"><img src="docs/telas/mapa.png" alt="Mapa com os relatos agrupados" width="150"><br><sub><b>Mapa</b></sub></td>
+</tr>
+</table>
+
+### Gestor
+
+<table>
+<tr>
+<td align="center"><img src="docs/telas/gestor-celular.png" alt="Fila do dia por urgência" width="150"><br><sub><b>Fila do dia</b></sub></td>
+<td align="center"><img src="docs/telas/gestor-fotos.png" alt="Foto em análise com os botões Recusar e Liberar" width="150"><br><sub><b>Análise de foto</b></sub></td>
+<td align="center"><img src="docs/telas/gestor-resumo.png" alt="Resumo com recebidos, resolvidos e tempo médio" width="150"><br><sub><b>Resumo</b></sub></td>
+</tr>
+</table>
+
+## Design e experiência
+
+A interface segue o trabalho de quem definiu como se projeta para pessoas. Cada referência aparece em uma decisão do aplicativo.
+
+| Referência | Por que importa | No Sinaliza |
+| :--- | :--- | :--- |
+| [**Don Norman**](https://www.nngroup.com/articles/definition-user-experience/) | Popularizou o termo "experiência do usuário" e o design centrado nas pessoas | Toda ação dá retorno: aviso na tela e linha do tempo |
+| [**Jakob Nielsen**](https://www.nngroup.com/articles/ten-usability-heuristics/) | As 10 heurísticas são uma base clássica para avaliar usabilidade | Confirmação antes de perder um relato e situação sempre visível |
+| [**Jon Yablonski**, Laws of UX](https://lawsofux.com/) | Reúne princípios de psicologia aplicados a interfaces, como as leis de Fitts e de Hick | Botão principal ao alcance do polegar e uma decisão por tela |
+| [**Google**, Material Design 3](https://m3.material.io/) | Sistema de design aberto, com cores, componentes e acessibilidade | Paleta, ícones e componentes |
+| [**Apple**, Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) | Referência em clareza e conforto de toque | Áreas de toque amplas e hierarquia limpa |
+| [**W3C**, WCAG](https://www.w3.org/TR/WCAG22/) | Padrão internacional de acessibilidade na web | Contraste, foco visível e ícone junto da cor |
+
+### Tema claro e escuro
+
+<table>
+<tr>
+<td align="center" width="200"><img src="docs/telas/tema.png" alt="Tela inicial com metade no tema claro e metade no tema escuro" width="150"></td>
+<td>
+
+O tema acompanha o aparelho, sem configuração.
+
+</td>
+</tr>
+</table>
+
+### Multiplataforma
+
+Um só código, no navegador do celular ou do computador, **instalável como aplicativo** (PWA).
+
+<table>
+<tr>
+<td align="center"><img src="docs/telas/gestor-celular.png" alt="Painel do gestor no celular" width="150"><br><sub><b>Celular</b></sub></td>
+<td align="center"><img src="docs/telas/gestor-hoje.png" alt="Painel do gestor no computador, com a fila em três níveis de urgência" width="520"><br><sub><b>Computador</b></sub></td>
+</tr>
+</table>
+
+> [!NOTE]
+> As imagens são apenas exemplos, com **dados fictícios** de demonstração.
+
+## Segurança
+
+```mermaid
+flowchart LR
+  A[Foto] --> B["1ª etapa<br>no aparelho"] --> C["2ª etapa<br>gestor"] --> D[Pública]
+  B -- nudez --> X[Barrada]
+  C -- recusa --> Y[Apagada e morador avisado]
+```
+
+<table>
+<tr>
+<td align="center" width="200"><img src="docs/telas/privacidade.png" alt="Tela de privacidade do aplicativo" width="150"></td>
+<td>
+
+| Proteção | Como |
+| :--- | :--- |
+| **Anonimato** | Nenhum nome, telefone ou CPF é pedido |
+| **Texto** | CPF, telefone e e-mail digitados viram `[oculto]` |
+| **Localização na foto** | Metadados, como o GPS, são removidos |
+| **Nudez** | A foto é conferida no próprio aparelho |
+| **Rostos e placas** | O morador borra antes de enviar |
+| **Publicação** | A foto só fica pública depois do gestor |
+
+</td>
+</tr>
+</table>
+
+> [!IMPORTANT]
+> O filtro automático erra: pode deixar passar o impróprio ou barrar uma foto comum. Nomes escritos no texto não são detectados.
+
+## Tecnologia
+
+| Área | Ferramentas |
+| :--- | :--- |
+| **Aplicativo** | TypeScript, React, Vite |
+| **Visual** | Tailwind CSS, Material 3, Material Symbols |
+| **Offline** | PWA, IndexedDB |
+| **Mapa** | Leaflet, OpenStreetMap, limites e bairros do IBGE |
+| **Fotos** | NSFWJS, TensorFlow.js |
+
+## Como rodar
+
+Requisito: **Node.js 24** ou mais novo.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Sem configurar nada, o app abre em **modo demonstração**: os dados ficam no IndexedDB do próprio navegador, com relatos de exemplo em Piripiri – PI, e o painel do gestor (`/gestor`) entra sem senha.
+> [!NOTE]
+> O app abre em **demonstração**: os dados ficam só no navegador e o painel do gestor (`/gestor`) entra sem senha. Para começar do zero, toque em **Apagar relatos de exemplo** no painel.
 
-| Comando | O que faz |
+## Metodologia
+
+Cada mudança segue o mesmo caminho: **issue → branch → commits pequenos → pull request → revisão → merge**.
+
+<details>
+<summary><b>Estudos que apoiam as decisões</b></summary>
+
+<br>
+
+| Achado | Fonte |
 | :--- | :--- |
-| `npm run dev` | Servidor de desenvolvimento |
-| `npm run build` | Checagem de tipos + build de produção com service worker |
-| `npm run preview` | Serve o build localmente |
-| `npm test` | Testes unitários |
-| `npm run icons` | Regenera os ícones da PWA |
+| Quem teve o primeiro relato resolvido voltou a relatar mais (associação, não causa) | [mySociety](https://research.mysociety.org/html/government-responsiveness/) |
+| Relatos com foto foram consertados cerca de 15% mais vezes, exceto iluminação e calçada | [mySociety](https://www.mysociety.org/2020/11/16/do-photos-help-resolution-of-fixmystreet-reports/) |
+| Em Lisboa, moradores apontaram casos encerrados sem solução real (amostra escolhida por eles) | [Vizinhos](https://www.vizinhos.org/propostas/na-minha-rua-muitas-ocorrncias-demasiados-fechos-administrativos-e-pouca-resoluo-real) |
+| No Piauí, só 8,4% dos moradores vivem em ruas com rampa | [Censo 2022](https://agenciagov.ebc.com.br/noticias/202504/censo-2022-retrata-melhorias-na-infraestrutura-urbana-no-intervalo-de-uma-decada) |
+| A lei dá 30 dias, prorrogáveis, para a ouvidoria responder; não há prazo legal de conserto | [Lei 13.460/2017](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2017/lei/l13460.htm) |
 
-## Conectando ao Supabase
+</details>
 
-1. Crie um projeto gratuito em [supabase.com](https://supabase.com).
-2. No **SQL Editor**, execute em ordem [`0001_init.sql`](supabase/migrations/0001_init.sql) e [`0002_endurecimento_seguranca.sql`](supabase/migrations/0002_endurecimento_seguranca.sql). Eles criam tabelas, PostGIS, gatilhos, RLS, o bucket de fotos e as proteções extras.
-3. Em **Authentication → Users**, crie o usuário do gestor e autorize-o:
-   ```sql
-   insert into managers (user_id) values ('<uuid-do-usuario>');
-   ```
-4. Copie `.env.example` para `.env.local` e preencha com a **URL** e a **anon key** (Project Settings → API):
-   ```bash
-   VITE_SUPABASE_URL=https://<projeto>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<anon key>
-   ```
-5. Rode `npm run dev` de novo.
+---
 
-Os municípios usam polígonos simplificados. Para produção, substitua pelos limites oficiais do IBGE em `src/lib/municipalities.ts` e na tabela `municipalities`.
+<div align="center">
 
-## Testar no celular (publicação rápida)
+Hackathon Individual IFPI &nbsp;|&nbsp; Cidades Inteligentes &nbsp;|&nbsp; **Hiago Medeiros Correia**
 
-O link precisa ser **HTTPS**: sem isso o celular bloqueia o GPS e a instalação do app. Por isso abrir pelo IP do computador (`http://192.168...`) não serve para testar tudo.
+<sub>Mapas © colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></sub>
 
-Sem as variáveis do Supabase o app sobe em **modo demonstração**: os dados ficam em cada celular e o painel do gestor abre sem senha. Serve para testar, não para uso real.
-
-### Opção 1: Netlify Drop (uns 2 minutos, sem configurar nada)
-
-1. Gere o build: `npm run build`
-2. Abra <https://app.netlify.com/drop> e arraste a pasta `dist` para a página.
-3. Abra no celular o link `https://...netlify.app` que aparecer. Crie uma conta grátis para o link não expirar.
-
-Para atualizar, gere o build de novo e arraste a pasta na aba *Deploys* do mesmo site.
-
-### Opção 2: Cloudflare Pages ligado ao GitHub (link fixo, atualiza sozinho)
-
-1. Em <https://dash.cloudflare.com>, vá em *Workers & Pages* → *Create* → *Pages* → *Connect to Git* e escolha este repositório.
-2. Comando de build `npm run build`, pasta de saída `dist`, variável `NODE_VERSION` = `24`.
-3. Cada merge na `main` publica uma versão nova.
-
-### Opção 3: túnel temporário a partir do computador
-
-Em dois terminais:
-
-```bash
-npm run build && npm run preview
-npx cloudflared tunnel --url http://localhost:4173
-```
-
-O segundo comando mostra um link `https://...trycloudflare.com`, que só funciona enquanto os dois estiverem rodando. O `vite.config.ts` já libera esse domínio no `preview`.
-
-### Instalar como app
-
-- **Android (Chrome):** menu ⋮ → *Instalar app*.
-- **iPhone (Safari):** botão Compartilhar → *Adicionar à Tela de Início*.
-
-## Deploy
-
-Para produção, use a Netlify ou o Cloudflare Pages como acima e cadastre no painel `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` (só a chave pública `anon`, **nunca** a `service_role`). Os arquivos `public/_redirects` (rotas) e `public/_headers` (segurança) já vão junto no build.
-
-## Estrutura
-
-```text
-src/
-  components/
-    m3/          # Componentes Material 3 Expressive (botões, chips, campos, bottom sheet, snackbar…)
-  styles/        # theme.css (gerado) e m3.css (tipografia, forma, movimento, camadas de estado)
-  features/
-    citizen/     # Mapa público, registro em 4 passos, protocolo e validação Antes/Depois
-    manager/     # Login, mapa de calor, filtros, fila de prioridade e resolução
-  lib/           # API (Supabase/demo), geofencing, score, protocolo, compressão, IndexedDB, fila offline
-  types/         # Tipos TypeScript
-supabase/
-  migrations/    # Schema, RLS e Storage
-scripts/         # Geradores de ícones do PWA e do tema de cores (TypeScript, rodam direto no Node)
-```
-
-## Design (Material 3 Expressive)
-
-- **Cores**: `npm run theme` gera `src/styles/theme.css` (claro e escuro) a partir do azul da marca, com o algoritmo oficial do Google. As cores das categorias são harmonizadas com a marca, e um teste garante contraste AA em 40 pares texto/fundo.
-- **Ícones**: Material Symbols (Rounded) em SVG local, no lugar de emojis.
-- **Acessibilidade**: texto de conteúdo ≥ 16px, áreas de toque ≥ 48dp (inclusive o zoom do mapa), foco visível, bottom sheet com Esc e foco preso, `prefers-reduced-motion` e `prefers-color-scheme` respeitados.
-
-## Privacidade (LGPD) e segurança
-
-- **Aviso em linguagem simples** na rota `/privacidade`: o que não é coletado, o que fica público e o que fica no aparelho.
-- **Sem cadastro do cidadão**: não coletamos nome, CPF, e-mail ou telefone. O acompanhamento é só pelo protocolo anônimo.
-- **Fotos sem metadados**: a compressão no navegador redesenha a imagem e descarta o EXIF, inclusive o GPS embutido.
-- **RLS no Supabase**: qualquer pessoa pode inserir um relato válido, mas não pode forjar status, contadores ou foto de resolução; só gestores cadastrados em `managers` alteram status, e o banco recusa "Resolvido" sem foto.
-- **Fotos só do próprio Storage**: o banco guarda apenas o caminho do arquivo (`reports/<protocolo>/longe.webp`), confere se ele existe e a URL é montada no app. Não é possível apontar a foto para outro site. O bucket aceita só WebP/JPEG de até 2 MB com nomes no formato esperado.
-- **Limite de abuso**: no máximo 10 apoios e 10 validações por relato por minuto.
-- **Cabeçalhos HTTP** (`public/_headers`): CSP, `X-Frame-Options`, `nosniff`, `Referrer-Policy` e `Permissions-Policy` (câmera, microfone e localização só no próprio site).
-- **Chaves**: o front-end usa apenas a `anon key` (pública por natureza no Vite, protegida pela RLS). A `service_role` nunca entra no projeto. `.env*` está no `.gitignore`.
-- **XSS**: textos digitados são exibidos com o escape padrão do React; `dangerouslySetInnerHTML` não é usado.
-
-**Limitações conhecidas do MVP**: não há limite por IP nem captcha para novos relatos (exigiria uma Edge Function com Cloudflare Turnstile, também gratuito); o "um apoio por aparelho" é só no navegador. Se o deploy for feito sem as variáveis do Supabase, o app entra em modo demonstração, com dados apenas no aparelho e painel sem senha.
-
-## Fluxo de desenvolvimento
-
-Toda mudança segue: **Issue → branch semântica (`feat/`, `fix/`, `docs/`, `refactor/`, `chore/`) → commits pequenos `<tipo>(<escopo>): <descrição>` → Pull Request com `Closes #n` → revisão (tipos, build, testes e varredura de segredos) → merge**.
-
-## Declaração de uso de IA
-
-Conforme o edital, declaro que este projeto foi desenvolvido com auxílio de inteligência artificial: o **Claude Code** (Anthropic, modelo Claude Opus 5.5) foi usado para gerar e revisar código, testes, o schema do banco e a documentação, a partir da especificação técnica escrita pelo autor. Todas as decisões de produto e a validação final são do autor.
-
-## Referências
-
-- Banco Mundial — retorno ao cidadão e engajamento em plataformas de zeladoria
-- mySociety (FixMyStreet) — relatos com foto têm maior taxa de resolução
-- Na Minha Rua LX — visualização de dados para o gestor
-- Matthews et al. / SeeClickFix — desigualdade de acesso e viés territorial
-- [Material Design 3](https://m3.material.io/blog) · [Laws of UX](https://lawsofux.com/) · [Heurísticas de Nielsen](https://www.nngroup.com/articles/ten-usability-heuristics/) · [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios)
-
-Mapas © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright).
-
-## Município atendido e dados de localização
-
-O Sinaliza atende **Piripiri – PI** (código IBGE 2208403). Os dados ficam em `src/data/municipio.json`, gerado por:
-
-```bash
-npm run localidade          # padrão: 2208403 (Piripiri-PI)
-npm run localidade 2211001  # outro município, pelo código do IBGE
-```
-
-| Dado | Fonte (gratuita) |
-|---|---|
-| Nome, UF e limite do município | IBGE — API de localidades e de malhas (`servicodados.ibge.gov.br`) |
-| Nomes oficiais e população residente dos 30 bairros | IBGE — Censo 2022, API SIDRA (tabela 9923) |
-| Área de cada bairro (para saber o bairro de um ponto) | IBGE — malha de bairros do Censo 2022 |
-| Ruas com nome (busca de local) | © colaboradores do OpenStreetMap (ODbL) |
-
-O app não desenha as divisões dos bairros: o relato guarda o **nome da rua e do bairro**, usados no filtro da tela inicial e nos gráficos do gestor. Tudo vai junto no app, então a busca de rua funciona sem internet e o que a pessoa digita não sai do aparelho.
-
+</div>
