@@ -7,6 +7,10 @@
   Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# Arquivos com hash no nome nunca mudam
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Service worker sempre revalidado para receber atualizacoes
 /sw.js
   Cache-Control: no-cache
