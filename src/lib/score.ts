@@ -1,5 +1,6 @@
 import type { Report } from '../types';
-import { computeEquity, type EquityInfo } from './equity';
+import { computeEquity, MAX_EQUITY_WEIGHT, type EquityInfo } from './equity';
+import type { IconName } from './icons';
 import { MUNICIPALITIES } from './municipalities';
 
 export const DENGUE_BONUS = 50;
@@ -52,14 +53,55 @@ export function priorityScore(report: Report, now: Date = new Date()): ScoreBrea
   return { total, confirmations, daysOpen, base, dengueBonus, equityWeight };
 }
 
+/** Ordem da fila: primeiro o nivel de urgencia, depois a pontuacao (pessoas x dias + pesos). */
 export function sortByPriority(reports: Report[], now: Date = new Date()): Report[] {
   return [...reports]
-    .map((r) => ({ r, s: priorityScore(r, now).total }))
-    .sort((a, b) => b.s - a.s)
+    .map((r) => ({ r, level: urgency(r, now).level, s: priorityScore(r, now).total }))
+    .sort((a, b) => a.level - b.level || b.s - a.s)
     .map(({ r }) => r);
 }
 
 /** Relato contestado: alguem disse "Voltou / Nao foi resolvido" apos o fechamento. */
 export function isContested(r: Report): boolean {
   return r.validationsReopen > 0 && r.validationsReopen >= r.validationsOk;
+}
+
+/** Nivel de urgencia mostrado ao gestor: 0 = resolver agora, 1 = nesta semana, 2 = pode esperar. */
+export type UrgencyLevel = 0 | 1 | 2;
+
+export const URGENCY_LABEL: Record<UrgencyLevel, string> = { 0: 'Resolver agora', 1: 'Nesta semana', 2: 'Pode esperar' };
+
+export interface Urgency {
+  level: UrgencyLevel;
+  /** Motivos em palavras, mostrados no lugar de uma nota */
+  reasons: { icon: IconName; text: string }[];
+}
+
+/** Bairro com peso de equidade a partir daqui "relata pouco" e sobe um nivel. */
+const LOW_REPORTING = MAX_EQUITY_WEIGHT / 2;
+
+/**
+ * Regra (proposta do projeto, RF12):
+ *   agora: 10 pessoas ou mais, mais de 30 dias, ou conserto contestado
+ *   nesta semana: 3 pessoas ou mais, ou mais de 7 dias
+ *   pode esperar: os demais
+ * Foco de dengue ou bairro que relata pouco sobem um nivel (no maximo um).
+ */
+export function urgency(report: Report, now: Date = new Date()): Urgency {
+  if (report.status === 'resolvido') {
+    return isContested(report)
+      ? { level: 0, reasons: [{ icon: 'thumb_down', text: 'conserto contestado' }] }
+      : { level: 2, reasons: [{ icon: 'task_alt', text: 'resolvido' }] };
+  }
+  const { confirmations: people, daysOpen, equityWeight } = priorityScore(report, now);
+  const reasons: Urgency['reasons'] = [
+    { icon: 'visibility', text: people === 1 ? '1 pessoa' : `${people} pessoas` },
+    { icon: 'schedule', text: daysOpen === 1 ? '1 dia' : `${daysOpen} dias` },
+  ];
+  const base: UrgencyLevel = people >= 10 || daysOpen > 30 ? 0 : people >= 3 || daysOpen > 7 ? 1 : 2;
+  if (report.category === 'dengue') reasons.push({ icon: 'pest_control', text: 'foco de dengue' });
+  const quiet = equityWeight >= LOW_REPORTING;
+  if (quiet) reasons.push({ icon: 'location_city', text: 'bairro relata pouco' });
+  const raise = report.category === 'dengue' || quiet ? 1 : 0;
+  return { level: Math.max(0, base - raise) as UrgencyLevel, reasons };
 }

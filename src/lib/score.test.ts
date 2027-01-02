@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeReport } from '../test/fixtures';
 import { MUNICIPALITIES } from './municipalities';
-import { DENGUE_BONUS, equityWeightFor, isContested, priorityScore, sortByPriority, updateEquity } from './score';
+import { DENGUE_BONUS, equityWeightFor, isContested, priorityScore, sortByPriority, updateEquity, urgency } from './score';
 
 const now = new Date('2027-01-10T12:00:00Z');
 const daysAgo = (d: number) => new Date(now.getTime() - d * 86_400_000).toISOString();
@@ -43,5 +43,24 @@ describe('isContested', () => {
     expect(isContested(makeReport({ validationsOk: 1, validationsReopen: 1 }))).toBe(true);
     expect(isContested(makeReport({ validationsOk: 3, validationsReopen: 1 }))).toBe(false);
     expect(isContested(makeReport())).toBe(false);
+  });
+});
+
+describe('urgency', () => {
+  const level = (over: Parameters<typeof makeReport>[0]) => urgency(makeReport({ neighborhood: null, createdAt: daysAgo(1), ...over }), now).level;
+
+  it('separa os tres niveis por pessoas e tempo de espera', () => {
+    updateEquity([]);
+    expect(level({})).toBe(2);
+    expect(level({ confirmations: 2 })).toBe(1);
+    expect(level({ createdAt: daysAgo(8) })).toBe(1);
+    expect(level({ confirmations: 9 })).toBe(0);
+    expect(level({ createdAt: daysAgo(31) })).toBe(0);
+  });
+  it('dengue sobe um nivel e conserto contestado volta para o topo', () => {
+    expect(level({ category: 'dengue' })).toBe(1);
+    expect(level({ category: 'dengue', confirmations: 20 })).toBe(0);
+    expect(level({ status: 'resolvido', validationsReopen: 1 })).toBe(0);
+    expect(level({ status: 'resolvido' })).toBe(2);
   });
 });
