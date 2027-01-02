@@ -32,13 +32,13 @@ export function Timeline({ report }: { report: Report }) {
             >
               <Icon name={done && !isCurrent ? 'check' : STATUS_ICON[status]} />
             </span>
-            <div className="pt-1">
+            <div className="min-w-0 pt-1">
               <p className={done ? 'type-title-medium-emphasized' : 'type-title-medium text-on-surface-variant'}>
                 {STATUS_LABEL[status]}
                 {isCurrent && <span className="sr-only"> (situação atual)</span>}
               </p>
               <p className="type-body-large text-on-surface-variant">{done && event ? formatDateTime(event.at) : 'Aguardando'}</p>
-              {done && event?.note && <p className="mt-1 type-body-large">“{event.note}”</p>}
+              {done && event?.note && <p className="mt-1 type-body-large wrap-anywhere">“{event.note}”</p>}
             </div>
           </li>
         );

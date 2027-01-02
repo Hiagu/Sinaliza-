@@ -3,10 +3,10 @@ import * as L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { getCategory } from '../../lib/categories';
 import { iconSvg } from '../../lib/icons';
-import { createBaseMap, reportAriaLabel } from '../../lib/leaflet';
+import { createBaseMap, destroyMap, reportAriaLabel } from '../../lib/leaflet';
 import { heatIntensity, isHot } from '../../lib/managerFilters';
 import { MUNICIPALITIES } from '../../lib/municipalities';
-import { priorityScore } from '../../lib/score';
+import { priorityScore, urgency, URGENCY_LABEL, type UrgencyLevel } from '../../lib/score';
 import type { Neighborhood, Report } from '../../types';
 
 export type MapMode = 'calor' | 'prioridade';
@@ -18,22 +18,22 @@ export const HEAT_LEGEND_CSS = `linear-gradient(to right, ${Object.values(HEAT_G
 /** RNF01: limite de pontos renderizados por viewport no mapa de calor. */
 const MAX_HEAT_POINTS = 2000;
 
-/** Faixas de prioridade com tokens do tema (alta = error, media = ambar, baixa = primary). */
-function tier(score: number): { bg: string; fg: string } {
-  if (score >= 150) return { bg: 'var(--md-sys-color-error)', fg: 'var(--md-sys-color-on-error)' };
-  if (score >= 60) return { bg: 'var(--md-cat-iluminacao)', fg: 'var(--md-cat-iluminacao-on)' };
-  return { bg: 'var(--md-sys-color-primary)', fg: 'var(--md-sys-color-on-primary)' };
-}
+/** Cores dos niveis de urgencia, com tokens do tema. */
+const TIER: Record<UrgencyLevel, { bg: string; fg: string }> = {
+  0: { bg: 'var(--md-sys-color-error)', fg: 'var(--md-sys-color-on-error)' },
+  1: { bg: 'var(--md-cat-iluminacao)', fg: 'var(--md-cat-iluminacao-on)' },
+  2: { bg: 'var(--md-sys-color-primary)', fg: 'var(--md-sys-color-on-primary)' },
+};
 
-/** Pino com icone da categoria + numero do score (nunca so cor). */
-function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
+/** Pino com icone da categoria + numero de pessoas afetadas (nunca so cor). */
+function priorityIcon(r: Report, level: UrgencyLevel, hot: boolean): L.DivIcon {
   const c = getCategory(r.category);
-  const t = tier(score);
-  // Resolvido: icone de "feito" e sem numero de prioridade (nao esta mais na fila)
+  const t = TIER[level];
+  // Resolvido: icone de "feito" e sem contador (nao esta mais na fila)
   const html =
     r.status === 'resolvido'
       ? `<div class="snz-pin is-resolved">${iconSvg('task_alt', 22)}</div>`
-      : `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${t.bg};--pin-on:${t.fg}">${iconSvg(c.icon, 22)}</div><div class="snz-score">${score}</div>`;
+      : `<div class="snz-pin ${hot ? 'snz-hot' : ''}" style="--pin:${t.bg};--pin-on:${t.fg}">${iconSvg(c.icon, 22)}</div><div class="snz-score">${1 + r.confirmations}</div>`;
   return L.divIcon({
     className: '',
     html,
@@ -42,17 +42,15 @@ function priorityIcon(r: Report, score: number, hot: boolean): L.DivIcon {
   });
 }
 
-/** Mapa analitico do gestor (RF11): calor ponderado por confirmacoes ou pinos por prioridade. */
+/** Mapa analitico do gestor (RF11): calor ponderado por confirmacoes ou pinos por urgencia. */
 export function ManagerMap({
   reports,
   mode,
-  focus,
   area,
   onSelect,
 }: {
   reports: Report[];
   mode: MapMode;
-  focus: Report | null;
   /** Bairro escolhido no filtro: o mapa da zoom nele (null = cidade inteira) */
   area: Neighborhood | null;
   onSelect: (r: Report) => void;
@@ -68,7 +66,7 @@ export function ManagerMap({
     const c = MUNICIPALITIES[0].center;
     mapRef.current = createBaseMap(el.current, [c.lat, c.lng], 12);
     return () => {
-      mapRef.current?.remove();
+      if (mapRef.current) destroyMap(mapRef.current);
       mapRef.current = null;
     };
   }, []);
@@ -91,12 +89,12 @@ export function ManagerMap({
       } else {
         const group = L.layerGroup();
         for (const r of reports) {
-          const score = priorityScore(r, now).total;
+          const { level } = urgency(r, now);
           L.marker([r.lat, r.lng], {
-            icon: priorityIcon(r, score, isHot(r, now)),
-            title: `${reportAriaLabel(r)} — prioridade ${score}`,
-            alt: `${reportAriaLabel(r)} — prioridade ${score}`,
-            zIndexOffset: score,
+            icon: priorityIcon(r, level, isHot(r, now)),
+            title: `${reportAriaLabel(r)}: ${URGENCY_LABEL[level]}`,
+            alt: `${reportAriaLabel(r)}: ${URGENCY_LABEL[level]}`,
+            zIndexOffset: priorityScore(r, now).total,
           })
             .on('click', () => onSelectRef.current(r))
             .addTo(group);
@@ -112,10 +110,6 @@ export function ManagerMap({
       map.off('moveend', render);
     };
   }, [reports, mode]);
-
-  useEffect(() => {
-    if (focus && mapRef.current) mapRef.current.setView([focus.lat, focus.lng], 17);
-  }, [focus]);
 
   // Ao escolher um bairro, enquadra o bairro; ao limpar, volta para a cidade
   useEffect(() => {
