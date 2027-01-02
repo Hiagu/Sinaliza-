@@ -55,6 +55,8 @@ export interface StatusEvent {
   note?: string;
 }
 
+export type PhotoStatus = 'pendente' | 'liberada' | 'recusada';
+
 export interface Report {
   id: string;
   protocol: string;
@@ -70,6 +72,11 @@ export interface Report {
   photoFarUrl: string | null;
   photoNearUrl: string | null;
   resolvedPhotoUrl: string | null;
+  /** Analise das fotos do morador pelo gestor (null = relato sem foto) */
+  photoStatus: PhotoStatus | null;
+  photoRefusalReason: string | null;
+  /** Denuncias "esta foto e impropria" ainda nao analisadas */
+  photoReports: number;
   createdAt: string;
   updatedAt: string;
   resolvedAt: string | null;

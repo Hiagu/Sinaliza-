@@ -5,7 +5,7 @@ import { Button } from '../../components/m3/Button';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { TextField } from '../../components/m3/TextField';
 import { findMunicipality, nearestNeighborhood } from '../../lib/geo';
-import { categoryIcon, createBaseMap } from '../../lib/leaflet';
+import { categoryIcon, createBaseMap, destroyMap } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { nearestStreet, placeLabel, searchStreets, type Street } from '../../lib/place';
 import type { CategoryId, LatLng, Municipality } from '../../types';
@@ -81,7 +81,7 @@ export function LocationStep({
     if (value) place(value.point, false);
     else locate();
     return () => {
-      map.remove();
+      destroyMap(map);
       mapRef.current = null;
       markerRef.current = null;
     };

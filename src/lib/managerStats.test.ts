@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeReport } from '../test/fixtures';
-import { averageResolutionDays, countByCategory, neighborhoodStats, searchHistory, startOfWeek, weeklySeries } from './managerStats';
+import { averageResolutionDays, countByCategory, neighborhoodStats, searchReports, startOfWeek, weeklySeries } from './managerStats';
 
 // Quarta-feira, 13/01/2027, meio-dia (horario local)
 const now = new Date(2027, 0, 13, 12);
@@ -61,16 +61,27 @@ describe('bairros e ruas', () => {
   });
 });
 
-describe('searchHistory', () => {
-  it('busca sem acento por rua, bairro, tipo ou protocolo e mostra os mais novos primeiro', () => {
+describe('ordem dos bairros', () => {
+  it('usa a soma da prioridade, nao a quantidade de abertos', () => {
+    const stats = neighborhoodStats([
+      makeReport({ id: '1', neighborhood: 'Centro', createdAt: at(2026, 0, 1) }),
+      makeReport({ id: '2', neighborhood: 'Petecas', createdAt: new Date().toISOString() }),
+      makeReport({ id: '3', neighborhood: 'Petecas', createdAt: new Date().toISOString() }),
+    ]);
+    expect(stats.map((s) => s.name)).toEqual(['Centro', 'Petecas']);
+  });
+});
+
+describe('searchReports', () => {
+  it('busca sem acento por rua, bairro, tipo ou protocolo sem mudar a ordem', () => {
     const r = [
       makeReport({ id: 'velho', createdAt: at(2027, 0, 1), neighborhood: 'São João' }),
       makeReport({ id: 'novo', createdAt: at(2027, 0, 9), neighborhood: 'São João', protocol: 'SNZ-ZZZZ-9999' }),
       makeReport({ id: 'outro', createdAt: at(2027, 0, 5), neighborhood: 'Centro', category: 'lixo' }),
     ];
-    expect(searchHistory(r, 'sao joao').map((x) => x.id)).toEqual(['novo', 'velho']);
-    expect(searchHistory(r, 'lixo').map((x) => x.id)).toEqual(['outro']);
-    expect(searchHistory(r, 'zzzz').map((x) => x.id)).toEqual(['novo']);
-    expect(searchHistory(r, '').map((x) => x.id)).toEqual(['novo', 'outro', 'velho']);
+    expect(searchReports(r, 'sao joao').map((x) => x.id)).toEqual(['velho', 'novo']);
+    expect(searchReports(r, 'lixo').map((x) => x.id)).toEqual(['outro']);
+    expect(searchReports(r, 'zzzz').map((x) => x.id)).toEqual(['novo']);
+    expect(searchReports(r, '').map((x) => x.id)).toEqual(['velho', 'novo', 'outro']);
   });
 });

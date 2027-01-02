@@ -69,8 +69,8 @@ export function Confirmation({ protocol, queued }: { protocol: string; queued: b
           </Link>
         )}
         <Link to="/" className={buttonClasses({ variant: 'text', size: 'm' })}>
-          <Icon name="map" />
-          Voltar ao mapa
+          <Icon name="arrow_back" />
+          Voltar ao início
         </Link>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import type { CategoryId, Report } from '../types';
 import { CATEGORIES, getCategory } from './categories';
+import { priorityScore, urgency } from './score';
 import { matchesQuery } from './text';
 
 const DAY_MS = 86_400_000;
@@ -69,6 +70,10 @@ export interface PlaceStats {
   resolved: number;
   total: number;
   avgDays: number | null;
+  /** Soma da prioridade dos relatos abertos (usada so para ordenar) */
+  priority: number;
+  /** Relatos abertos no nivel "resolver agora" */
+  urgent: number;
 }
 
 function placeStats(reports: Report[], keyOf: (r: Report) => string | null): PlaceStats[] {
@@ -85,8 +90,10 @@ function placeStats(reports: Report[], keyOf: (r: Report) => string | null): Pla
       resolved: list.filter((r) => r.status === 'resolvido').length,
       total: list.length,
       avgDays: averageResolutionDays(list),
+      priority: list.reduce((sum, r) => sum + priorityScore(r).total, 0),
+      urgent: list.filter((r) => r.status !== 'resolvido' && urgency(r).level === 0).length,
     }))
-    .sort((a, b) => b.open - a.open || b.total - a.total || a.name.localeCompare(b.name, 'pt-BR'));
+    .sort((a, b) => b.priority - a.priority || b.total - a.total || a.name.localeCompare(b.name, 'pt-BR'));
 }
 
 /** Relatos por bairro (pelo nome salvo no relato). */
@@ -94,10 +101,8 @@ export function neighborhoodStats(reports: Report[]): PlaceStats[] {
   return placeStats(reports, (r) => r.neighborhood);
 }
 
-/** Historico: mais recentes primeiro; busca por protocolo, rua, bairro ou tipo de problema. */
-export function searchHistory(reports: Report[], query: string): Report[] {
+/** Busca por protocolo, rua, bairro ou tipo de problema, sem mudar a ordem da lista. */
+export function searchReports(reports: Report[], query: string): Report[] {
   const q = query.trim();
-  return reports
-    .filter((r) => !q || matchesQuery(`${r.protocol} ${r.street ?? ''} ${r.neighborhood ?? ''} ${getCategory(r.category).label}`, q))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return reports.filter((r) => !q || matchesQuery(`${r.protocol} ${r.street ?? ''} ${r.neighborhood ?? ''} ${getCategory(r.category).label}`, q));
 }

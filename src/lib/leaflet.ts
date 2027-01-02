@@ -40,3 +40,9 @@ export function categoryIcon(report: Pick<Report, 'category' | 'status'>, extraC
 export function reportAriaLabel(r: Report): string {
   return `${getCategory(r.category).label} — ${STATUS_LABEL[r.status]}`;
 }
+
+/** Leaflet 1.9: sair da tela no meio de um zoom deixava um timer chamando o mapa ja removido. */
+export function destroyMap(map: L.Map): void {
+  (map as L.Map & { _animatingZoom?: boolean })._animatingZoom = false;
+  map.remove();
+}

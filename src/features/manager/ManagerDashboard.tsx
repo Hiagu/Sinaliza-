@@ -2,55 +2,63 @@ import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { Button, buttonClasses } from '../../components/m3/Button';
 import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
-import { Card } from '../../components/m3/Card';
+import { BottomSheet } from '../../components/m3/BottomSheet';
 import { LoadingIndicator } from '../../components/m3/Progress';
-import { Tabs } from '../../components/m3/Tabs';
 import type { IconName } from '../../lib/icons';
 import { api, type ManagerSession } from '../../lib/api';
 import { useDebounced, useManualRefresh, useReports } from '../../lib/hooks';
-import { applyManagerFilter, criticalAreas, DEFAULT_FILTER, type ManagerFilter } from '../../lib/managerFilters';
-import { getMunicipality, MUNICIPALITIES } from '../../lib/municipalities';
-import { isContested, sortByPriority } from '../../lib/score';
+import { applyManagerFilter, DEFAULT_FILTER, type ManagerFilter } from '../../lib/managerFilters';
+import { MUNICIPALITIES } from '../../lib/municipalities';
+import { needsReview } from '../../lib/moderation';
+import { sortByPriority } from '../../lib/score';
+import { getCategory } from '../../lib/categories';
+import { placeLabel } from '../../lib/place';
+import { Card } from '../../components/m3/Card';
 import type { Report } from '../../types';
 import { ChartsPanel } from './ChartsPanel';
-import { HistoryPanel } from './HistoryPanel';
 import { ManagerFilters } from './ManagerFilters';
+import { DemoExamples } from './DemoExamples';
+import { PhotoReview } from './PhotoReview';
+import { UrgencyBoard } from './UrgencyBoard';
 import { HEAT_LEGEND_CSS, ManagerMap, type MapMode } from './ManagerMap';
 import { PlacesPanel } from './PlacesPanel';
-import { PriorityQueue } from './PriorityQueue';
+import { ReportRecord } from './ReportRecord';
+import { ReportTable } from './ReportTable';
 import { ResolveDialog } from './ResolveDialog';
 import { friendlyError } from '../../lib/errors';
 
-type Tab = 'mapa' | 'graficos' | 'lugares' | 'historico';
+type Section = 'hoje' | 'fotos' | 'mapa' | 'resumo';
 
-/** Painel analitico do gestor: mapa e fila, graficos, bairros e ruas, historico (RF11–RF13). */
+const SECTIONS: { value: Section; label: string; icon: IconName }[] = [
+  { value: 'hoje', label: 'Hoje', icon: 'inbox' },
+  { value: 'fotos', label: 'Fotos', icon: 'image' },
+  { value: 'mapa', label: 'Mapa', icon: 'map' },
+  { value: 'resumo', label: 'Resumo', icon: 'bar_chart' },
+];
+
+/** Painel do gestor: fila do dia por urgencia, analise de fotos, mapa e resumo (RF11–RF13). */
 export function ManagerDashboard({ session }: { session: ManagerSession }) {
   const { reports, loading, error, refresh } = useReports();
   const [refreshing, runRefresh] = useManualRefresh(refresh);
   const [filter, setFilter] = useState<ManagerFilter>(DEFAULT_FILTER);
   const [mode, setMode] = useState<MapMode>('calor');
-  const [tab, setTab] = useState<Tab>('mapa');
-  const [selected, setSelected] = useState<Report | null>(null);
+  const [section, setSection] = useState<Section>('hoje');
+  const [showAll, setShowAll] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [resolving, setResolving] = useState<Report | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const debFilter = useDebounced(filter, 300);
 
   const filtered = useMemo(() => sortByPriority(applyManagerFilter(reports, debFilter)), [reports, debFilter]);
-  const areas = useMemo(() => criticalAreas(filtered), [filtered]);
-  // Graficos, bairros e historico consideram todas as situacoes (o filtro de situacao fica so no mapa)
+  // Pelo id: a ficha aberta se atualiza junto com a lista
+  const selected = reports.find((r) => r.id === selectedId) ?? null;
+  const open = (r: Report) => setSelectedId(r.id);
+  // Graficos e bairros consideram todas as situacoes
   // Objeto vem dos dados fixos do municipio, entao a referencia e estavel entre renders
-  const area =
-    filter.neighborhood === 'todos' ? null : (getMunicipality(filter.municipalityId)?.neighborhoods.find((n) => n.name === filter.neighborhood) ?? null);
-  const allStatuses = useMemo(() => applyManagerFilter(reports, { ...debFilter, status: 'todos' }), [reports, debFilter]);
-  const stats = useMemo(
-    () => ({
-      recebido: reports.filter((r) => r.status === 'recebido').length,
-      em_analise: reports.filter((r) => r.status === 'em_analise').length,
-      resolvido: reports.filter((r) => r.status === 'resolvido').length,
-      contestado: reports.filter((r) => r.status === 'resolvido' && isContested(r)).length,
-    }),
-    [reports],
-  );
+  const area = MUNICIPALITIES[0].neighborhoods.find((n) => n.name === filter.neighborhood) ?? null;
+  const allStatuses = useMemo(() => applyManagerFilter(reports, { ...debFilter, status: 'todos', onlyContested: false }), [reports, debFilter]);
+  const toReview = useMemo(() => reports.filter(needsReview), [reports]);
+  const urgentFirst = useMemo(() => sortByPriority(applyManagerFilter(reports, { ...debFilter, status: 'todos', onlyContested: false })), [reports, debFilter]);
 
   async function setStatus(r: Report, status: 'em_analise' | 'recebido') {
     setActionError(null);
@@ -62,13 +70,15 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
     }
   }
 
-  // Mesmas cores dos rotulos de situacao (consistencia — Nielsen #4)
-  const summary: { label: string; value: number; icon: IconName; bg: string; fg: string }[] = [
-    { label: 'Recebidos', value: stats.recebido, icon: 'inbox', bg: 'var(--md-sys-color-surface-container-highest)', fg: 'var(--md-sys-color-on-surface)' },
-    { label: 'Em andamento', value: stats.em_analise, icon: 'manage_search', bg: 'var(--md-cat-iluminacao-container)', fg: 'var(--md-cat-iluminacao-on-container)' },
-    { label: 'Resolvidos', value: stats.resolvido, icon: 'task_alt', bg: 'var(--md-cat-lixo-container)', fg: 'var(--md-cat-lixo-on-container)' },
-    { label: 'Contestados', value: stats.contestado, icon: 'warning', bg: 'var(--md-sys-color-error-container)', fg: 'var(--md-sys-color-on-error-container)' },
-  ];
+  async function clearText(r: Report) {
+    setActionError(null);
+    try {
+      await api.clearDescription(r.id);
+      await refresh();
+    } catch (e) {
+      setActionError(friendlyError(e, 'Não foi possível apagar o texto. Tente de novo.'));
+    }
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface-container">
@@ -92,136 +102,127 @@ export function ManagerDashboard({ session }: { session: ManagerSession }) {
         </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-3 px-4 pt-2 sm:grid-cols-4" aria-label="Resumo">
-        {summary.map((s) => (
-          <div key={s.label} className="flex min-w-0 items-center gap-3 rounded-corner-lg p-4 max-[399px]:flex-col max-[399px]:items-start max-[399px]:gap-1" style={{ background: s.bg, color: s.fg }}>
-            <Icon name={s.icon} size={28} />
-            <div>
-              <p className="type-headline-medium-emphasized leading-none">{s.value}</p>
-              <p className="type-body-large">{s.label}</p>
-            </div>
-          </div>
-        ))}
-      </section>
+      <div className="flex flex-1 flex-col gap-3 px-4 pb-4 lg:flex-row">
+        <nav aria-label="Seções do painel" className="grid shrink-0 grid-cols-4 gap-1 lg:flex lg:w-52 lg:flex-col">
+          {SECTIONS.map((x) => (
+            <button
+              key={x.value}
+              type="button"
+              onClick={() => setSection(x.value)}
+              aria-current={section === x.value ? 'page' : undefined}
+              className={`state-layer relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-corner-lg px-2 type-title-medium lg:flex-row lg:justify-start lg:gap-3 lg:px-4 ${
+                section === x.value ? 'bg-secondary-container text-on-secondary-container' : 'text-on-surface-variant'
+              }`}
+            >
+              <Icon name={x.icon} />
+              {x.label}
+              {x.value === 'fotos' && toReview.length > 0 && (
+                <span className="rounded-full bg-error px-2 type-label-large text-on-error max-lg:absolute max-lg:top-1 max-lg:right-2">{toReview.length}</span>
+              )}
+            </button>
+          ))}
+        </nav>
 
-      <Card variant="filled" className="mx-4 mt-3 bg-surface p-4">
-        <ManagerFilters value={filter} onChange={setFilter} showStatus={tab === 'mapa'} />
-      </Card>
-
-      {(error || actionError) && (
-        <p role="alert" className="mx-4 mt-3 flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
-          <Icon name="error" />
-          {error ?? actionError}
-        </p>
-      )}
-
-      <div className="flex-1 px-4 pt-3 pb-4">
-        <Tabs<Tab>
-          label="Seções do painel"
-          value={tab}
-          onChange={setTab}
-          items={[
-            { value: 'mapa', label: 'Mapa e fila', shortLabel: 'Mapa', icon: 'map' },
-            { value: 'graficos', label: 'Gráficos', icon: 'bar_chart' },
-            { value: 'lugares', label: 'Bairros', icon: 'location_city' },
-            { value: 'historico', label: 'Histórico', icon: 'history' },
-          ]}
-        >
-          <div className="pt-3">
-            {tab === 'mapa' && (
-          <div className="grid gap-3 lg:grid-cols-[1fr_460px]">
-        <section
-          className="relative flex h-[clamp(320px,50dvh,560px)] flex-col overflow-hidden rounded-corner-xl bg-surface lg:h-[clamp(440px,calc(100dvh-16rem),760px)]"
-          aria-label="Mapa"
-        >
-          <div className="max-w-md p-3">
-            <ConnectedButtonGroup<MapMode>
-              label="Modo do mapa"
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: 'calor', label: 'Mapa de calor', icon: 'thermostat' },
-                { value: 'prioridade', label: 'Prioridade', icon: 'layers' },
-              ]}
-            />
-          </div>
-          <div className="relative flex-1">
-            <ManagerMap reports={filtered} mode={mode} focus={selected} area={area} onSelect={setSelected} />
-            {loading && (
-              <div className="absolute top-3 left-3 z-[400] rounded-full bg-surface-container-high pr-4 shadow-elevation-2">
-                <LoadingIndicator inline label="Carregando…" />
-              </div>
-            )}
-          </div>
-          {mode === 'calor' && (
-            <div className="flex items-center gap-3 px-4 py-3 type-body-large text-on-surface-variant">
-              <span>Menos</span>
-              <span className="h-2 w-32 rounded-full" style={{ background: HEAT_LEGEND_CSS }} aria-hidden="true" />
-              <span>Mais confirmações</span>
+        <main className="min-w-0 flex-1 space-y-3">
+          {section !== 'fotos' && (
+            <div className="rounded-corner-xl bg-surface p-4">
+              <ManagerFilters value={filter} onChange={setFilter} showStatus={section === 'hoje' && showAll} />
             </div>
           )}
-        </section>
 
-        <aside className="space-y-3 lg:max-h-[calc(100dvh-16rem)] lg:overflow-y-auto">
-          {areas.length > 0 && (
-            <section className="rounded-corner-xl bg-surface p-4" aria-labelledby="areas">
-              <h2 id="areas" className="mb-2 flex items-center gap-2 type-title-large-emphasized">
-                <Icon name="local_fire_department" className="text-error" />
-                Áreas críticas
-              </h2>
-              <ol>
-                {areas.map((a) => (
-                  <li key={`${a.municipalityId}-${a.neighborhood}`}>
-                    <button
-                      type="button"
-                      className="state-layer flex min-h-14 w-full items-center justify-between gap-3 rounded-corner-md px-3 text-left"
-                      onClick={() => setFilter({ ...filter, municipalityId: a.municipalityId, neighborhood: a.neighborhood })}
-                    >
-                      <span>
-                        <span className="block type-title-medium-emphasized">{a.neighborhood}</span>
-                        <span className="type-body-large text-on-surface-variant">{getMunicipality(a.municipalityId)?.name}</span>
-                      </span>
-                      <span className="text-right type-body-large">
-                        {a.open} abertos
-                        <span className="block text-on-surface-variant">score {a.score}</span>
-                      </span>
-                    </button>
+          {(error || actionError) && (
+            <p role="alert" className="flex gap-3 rounded-corner-lg bg-error-container p-4 type-body-large text-on-error-container">
+              <Icon name="error" />
+              {error ?? actionError}
+            </p>
+          )}
+          {loading && <LoadingIndicator label="Carregando…" />}
+
+          {section === 'hoje' && (
+            <>
+              {showAll ? <ReportTable reports={filtered} onOpen={open} /> : <UrgencyBoard reports={urgentFirst} onOpen={open} />}
+              <Button variant="outlined" size="m" icon={showAll ? 'arrow_back' : 'search'} onClick={() => setShowAll(!showAll)}>
+                {showAll ? 'Voltar para a fila do dia' : 'Ver todos os relatos'}
+              </Button>
+              {api.mode === 'demo' && <DemoExamples reports={reports} onChange={() => void refresh()} />}
+              <details className="rounded-corner-lg bg-surface p-4 type-body-large">
+                <summary className="min-h-12 cursor-pointer type-title-medium">Como a urgência é calculada</summary>
+                <ul className="mt-2 space-y-1">
+                  <li><strong>Resolver agora:</strong> 10 pessoas ou mais, mais de 30 dias esperando ou conserto contestado.</li>
+                  <li><strong>Nesta semana:</strong> 3 pessoas ou mais, ou mais de 7 dias.</li>
+                  <li><strong>Pode esperar:</strong> os demais.</li>
+                  <li>Foco de dengue ou bairro que relata pouco sobem um nível.</li>
+                </ul>
+              </details>
+            </>
+          )}
+          {section === 'fotos' && (
+            <section className="space-y-3" aria-label="Fotos para analisar">
+              {!toReview.length && <p className="rounded-corner-xl bg-surface p-6 type-body-large">Nenhuma foto esperando análise.</p>}
+              <ul className="grid gap-3 xl:grid-cols-2">
+                {toReview.map((r) => (
+                  <li key={r.id}>
+                    <Card variant="outlined" className="space-y-3 bg-surface p-4">
+                      <button type="button" onClick={() => open(r)} className="min-h-12 text-left type-title-medium-emphasized">
+                        {getCategory(r.category).label} · {placeLabel(r)}
+                      </button>
+                      <PhotoReview report={r} onDone={() => void refresh()} />
+                    </Card>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </section>
           )}
-
-          <section className="rounded-corner-xl bg-surface p-4" aria-labelledby="fila">
-            <h2 id="fila" className="mb-3 type-title-large-emphasized">
-              Fila de prioridade ({filtered.length})
-            </h2>
-            <PriorityQueue
-              reports={filtered}
-              selectedId={selected?.id ?? null}
-              onSelect={setSelected}
-              onAnalyze={(r) => void setStatus(r, 'em_analise')}
-              onResolve={setResolving}
-              onReopen={(r) => void setStatus(r, 'recebido')}
+          {section === 'mapa' && (
+            <section className="flex h-[clamp(360px,60dvh,760px)] flex-col overflow-hidden rounded-corner-xl bg-surface" aria-label="Mapa">
+                <div className="max-w-md p-3">
+                  <ConnectedButtonGroup<MapMode>
+                    label="Modo do mapa"
+                    value={mode}
+                    onChange={setMode}
+                    options={[
+                      { value: 'calor', label: 'Mapa de calor', icon: 'thermostat' },
+                      { value: 'prioridade', label: 'Urgência', icon: 'layers' },
+                    ]}
+                  />
+                </div>
+                <div className="relative flex-1">
+                  <ManagerMap reports={filtered} mode={mode} area={area} onSelect={open} />
+                </div>
+                {mode === 'calor' && (
+                  <div className="flex items-center gap-3 px-4 py-3 type-body-large text-on-surface-variant">
+                    <span>Menos</span>
+                    <span className="h-2 w-32 rounded-full" style={{ background: HEAT_LEGEND_CSS }} aria-hidden="true" />
+                    <span>Mais confirmações</span>
+                  </div>
+                )}
+              </section>
+          )}
+          {section === 'resumo' && <ChartsPanel reports={allStatuses} />}
+          {section === 'resumo' && (
+            <PlacesPanel
+              reports={allStatuses}
+              onShowNeighborhood={(name) => {
+                setFilter({ ...filter, neighborhood: name });
+                setSection('mapa');
+              }}
             />
-          </section>
-        </aside>
+          )}
+        </main>
       </div>
-            )}
-            {tab === 'graficos' && <ChartsPanel reports={allStatuses} />}
-            {tab === 'lugares' && (
-              <PlacesPanel
-                reports={allStatuses}
-                onShowNeighborhood={(name) => {
-                  setFilter({ ...filter, municipalityId: MUNICIPALITIES[0].id, neighborhood: name });
-                  setTab('mapa');
-                }}
-              />
-            )}
-            {tab === 'historico' && <HistoryPanel reports={allStatuses} />}
-          </div>
-        </Tabs>
-      </div>
+
+      <BottomSheet open={!!selected} onClose={() => setSelectedId(null)} title="Ficha do relato">
+        {selected && (
+          <ReportRecord
+            report={selected}
+            onAnalyze={(r) => void setStatus(r, 'em_analise')}
+            onResolve={setResolving}
+            onReopen={(r) => void setStatus(r, 'recebido')}
+            onClearText={(r) => void clearText(r)}
+            onReviewed={() => void refresh()}
+          />
+        )}
+      </BottomSheet>
 
       <ResolveDialog
         report={resolving}

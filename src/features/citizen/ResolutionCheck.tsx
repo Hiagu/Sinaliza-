@@ -4,6 +4,7 @@ import { Button } from '../../components/m3/Button';
 import { Card } from '../../components/m3/Card';
 import { api } from '../../lib/api';
 import { useDeviceFlag } from '../../lib/hooks';
+import { publicPhoto } from '../../lib/moderation';
 import { isContested } from '../../lib/score';
 import type { Report } from '../../types';
 import { friendlyError } from '../../lib/errors';
@@ -13,7 +14,8 @@ export function ResolutionCheck({ report, onDone }: { report: Report; onDone: ()
   const [voted, mark] = useDeviceFlag(`validacao:${report.id}:${report.resolvedAt}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const before = report.photoNearUrl ?? report.photoFarUrl;
+  // Foto ainda nao liberada (ou denunciada e recusada) nunca aparece para o publico
+  const before = publicPhoto(report);
 
   async function vote(ok: boolean) {
     setBusy(true);

@@ -40,7 +40,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
               Pular
             </Button>
           )}
-          {!first && <IconButton icon="arrow_back" label="Voltar" variant="outlined" onClick={() => setI(i - 1)} />}
+          {!first && <IconButton icon="arrow_back" label="Voltar" outlined onClick={() => setI(i - 1)} />}
           <Button icon={last ? 'check' : undefined} trailingIcon={last ? undefined : 'chevron_right'} onClick={() => (last ? onClose() : setI(i + 1))}>
             {first ? 'Ver como usar' : last ? 'Começar' : 'Próximo'}
           </Button>

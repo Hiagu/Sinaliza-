@@ -1,6 +1,6 @@
 import { MarkerClusterGroup } from 'leaflet.markercluster';
 import * as L from 'leaflet';
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Icon } from '../../components/Icon';
 import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
@@ -8,21 +8,19 @@ import { BottomSheet } from '../../components/m3/BottomSheet';
 import { Button } from '../../components/m3/Button';
 import { ConnectedButtonGroup } from '../../components/m3/ButtonGroup';
 import { FilterChip } from '../../components/m3/Chip';
-import { TextField } from '../../components/m3/TextField';
 import { ExtendedFab } from '../../components/m3/Fab';
 import { LoadingIndicator } from '../../components/m3/Progress';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { formatDate } from '../../lib/format';
-import { useDebounced, useDeviceFlag, useManualRefresh, usePendingCount, useReports } from '../../lib/hooks';
-import { categoryIcon, createBaseMap, reportAriaLabel } from '../../lib/leaflet';
+import { useDebounced, useManualRefresh, usePendingCount, useReports } from '../../lib/hooks';
+import { categoryIcon, createBaseMap, destroyMap, reportAriaLabel } from '../../lib/leaflet';
 import { MUNICIPALITIES } from '../../lib/municipalities';
 import { placeLabel } from '../../lib/place';
-import { normalizeProtocol } from '../../lib/protocol';
 import { isOnPublicMap, RESOLVED_ON_MAP_DAYS } from '../../lib/publicMap';
-import { matchesQuery } from '../../lib/text';
+import { publicPhoto } from '../../lib/moderation';
 import type { CategoryId, Report } from '../../types';
+import { NeighborhoodSheet } from './NeighborhoodSheet';
 import { SupportButton } from './SupportButton';
-import { Tutorial } from './Tutorial';
 
 type StatusFilter = 'abertos' | 'resolvidos' | 'todos';
 
@@ -32,7 +30,7 @@ const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'todos', label: 'Todos' },
 ];
 
-/** Tela inicial do cidadao: mapa publico simples (RF09). */
+/** Mapa publico simples (RF09), a um toque da tela inicial. */
 export default function PublicMap() {
   const navigate = useNavigate();
   const { reports, loading, error, refresh } = useReports();
@@ -43,10 +41,6 @@ export default function PublicMap() {
   const [selected, setSelected] = useState<Report | null>(null);
   const [bairro, setBairro] = useState<string | null>(null);
   const [bairroSheet, setBairroSheet] = useState(false);
-  const [bairroQuery, setBairroQuery] = useState('');
-  const [helpSeen, markHelpSeen] = useDeviceFlag('ajuda-vista');
-  const [query, setQuery] = useState('');
-  const [queryError, setQueryError] = useState<string | null>(null);
 
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -94,7 +88,7 @@ export default function PublicMap() {
     mapRef.current = map;
     clusterRef.current = cluster;
     return () => {
-      map.remove();
+      destroyMap(map);
       mapRef.current = null;
       clusterRef.current = null;
     };
@@ -127,67 +121,16 @@ export default function PublicMap() {
     );
   }, [visible]);
 
-  function search(e: FormEvent) {
-    e.preventDefault();
-    const p = normalizeProtocol(query);
-    if (!p) {
-      setQueryError('Protocolo inválido. Exemplo: SNZ-7K3M-Q9PA');
-      return;
-    }
-    setQueryError(null);
-    navigate(`/protocolo/${p}`);
-  }
-
   // Tela cheia em telas normais; em telas baixas a pagina rola e o mapa mantem um tamanho util
   return (
     <div className="flex h-dvh flex-col bg-surface [@media(max-height:600px)]:h-auto">
       <header className="z-[500] space-y-3 bg-surface px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3">
         <div className="flex h-14 items-center gap-3 max-[359px]:gap-1">
-          <img src="/favicon.svg" alt="" className="size-9" />
-          <h1 className="flex-1 type-title-large-emphasized text-on-surface">Sinaliza</h1>
-          <Link to="/ajuda" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Como usar" title="Como usar">
-            <Icon name="help" />
+          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao início" title="Voltar ao início">
+            <Icon name="arrow_back" />
           </Link>
-          <Link to="/privacidade" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Privacidade" title="Privacidade">
-            <Icon name="lock" />
-          </Link>
-          <Link
-            to="/gestor"
-            className="state-layer inline-flex h-12 items-center gap-2 rounded-full px-3 type-title-medium text-on-surface-variant"
-          >
-            <Icon name="shield" size={20} />
-            Gestor
-          </Link>
+          <h1 className="flex-1 type-title-large-emphasized text-on-surface">Mapa da cidade</h1>
         </div>
-
-        {/* Barra de busca M3: 56dp, canto total, surface-container-high */}
-        <form onSubmit={search} role="search">
-          <div className="flex h-14 items-center gap-1 rounded-full bg-surface-container-high pr-2 pl-6 max-[399px]:pl-2 focus-within:outline-3 focus-within:outline-primary">
-            <Icon name="search" className="text-on-surface-variant max-[399px]:hidden" />
-            <label htmlFor="protocolo" className="sr-only">
-              Acompanhar protocolo
-            </label>
-            <input
-              id="protocolo"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Número do protocolo"
-              autoCapitalize="characters"
-              autoComplete="off"
-              className="h-full min-w-0 flex-1 bg-transparent px-2 type-body-large text-on-surface placeholder:text-on-surface-variant focus:outline-none"
-              aria-invalid={!!queryError}
-              aria-describedby={queryError ? 'protocolo-erro' : undefined}
-            />
-            <Button type="submit" variant="text" size="s">
-              Buscar
-            </Button>
-          </div>
-          {queryError && (
-            <p id="protocolo-erro" role="alert" className="mt-1 px-4 type-body-large text-error">
-              {queryError}
-            </p>
-          )}
-        </form>
 
         <ConnectedButtonGroup label="Situação dos relatos" value={statusFilter} options={STATUS_OPTIONS} onChange={setStatusFilter} />
         {statusFilter !== 'abertos' && (
@@ -208,8 +151,6 @@ export default function PublicMap() {
           ))}
         </div>
       </header>
-
-      <Tutorial open={!helpSeen} onClose={markHelpSeen} />
 
       {/* Margem maior a direita (lado do polegar): da para rolar a tela sem arrastar o mapa */}
       <main className="relative mr-8 mb-[max(0.75rem,env(safe-area-inset-bottom))] ml-3 min-h-72 flex-1 overflow-hidden rounded-corner-xl">
@@ -259,45 +200,7 @@ export default function PublicMap() {
         </div>
       </main>
 
-      <BottomSheet
-        open={bairroSheet}
-        onClose={() => {
-          setBairroSheet(false);
-          setBairroQuery('');
-        }}
-        title="Escolha o bairro"
-      >
-        <div className="sticky -top-px z-10 -mx-4 bg-surface-container-low px-4 pt-px pb-2">
-          <TextField label="Pesquisar bairro" leadingIcon="search" value={bairroQuery} onChange={(e) => setBairroQuery(e.target.value)} autoComplete="off" />
-        </div>
-        <ul className="-mx-2 mt-2" aria-label="Bairros">
-          {[
-            { name: null as string | null, label: 'Todos os bairros', detail: undefined as string | undefined },
-            ...MUNICIPALITIES[0].neighborhoods.map((n) => ({ name: n.name, label: n.name, detail: n.officialName !== n.name ? n.officialName : undefined })),
-          ]
-            .filter((o) => !bairroQuery || (o.name && matchesQuery(`${o.label} ${o.detail ?? ''}`, bairroQuery)))
-            .map((o) => (
-              <li key={o.label}>
-                <button
-                  type="button"
-                  aria-pressed={bairro === o.name}
-                  onClick={() => {
-                    setBairro(o.name);
-                    setBairroSheet(false);
-                    setBairroQuery('');
-                  }}
-                  className="state-layer flex min-h-14 w-full items-center gap-4 rounded-corner-lg px-4 text-left type-body-large text-on-surface"
-                >
-                  <Icon name={bairro === o.name ? 'check' : 'location_on'} className={bairro === o.name ? 'text-primary' : 'text-on-surface-variant'} />
-                  <span className="py-2">
-                    <span className="block">{o.label}</span>
-                    {o.detail && <span className="block text-on-surface-variant">{o.detail}</span>}
-                  </span>
-                </button>
-              </li>
-            ))}
-        </ul>
-      </BottomSheet>
+      <NeighborhoodSheet open={bairroSheet} value={bairro} onClose={() => setBairroSheet(false)} onPick={setBairro} />
 
       <BottomSheet open={!!selected} onClose={() => setSelected(null)} title="Relato no mapa">
         {selected && (
@@ -306,9 +209,9 @@ export default function PublicMap() {
               <CategoryBadge id={selected.category} />
               <StatusBadge status={selected.status} />
             </div>
-            {(selected.photoNearUrl || selected.photoFarUrl) && (
+            {publicPhoto(selected) && (
               <img
-                src={selected.photoNearUrl ?? selected.photoFarUrl ?? ''}
+                src={publicPhoto(selected)!}
                 alt={`Foto do problema: ${getCategory(selected.category).label}`}
                 className="aspect-video w-full rounded-corner-lg object-cover"
                 loading="lazy"
