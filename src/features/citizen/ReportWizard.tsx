@@ -128,7 +128,8 @@ export default function ReportWizard() {
         municipalityId: location.municipality.id,
         neighborhood: location.neighborhood,
         street: location.street,
-        description: redactPersonalData(description.trim().slice(0, MAX_DESCRIPTION)),
+        // O corte vem depois: trocar um dado curto por [oculto] pode passar do limite do banco
+        description: redactPersonalData(description.trim()).slice(0, MAX_DESCRIPTION),
         photoFar,
         photoNear,
         createdAt: new Date().toISOString(),
