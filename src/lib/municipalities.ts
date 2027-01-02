@@ -21,8 +21,6 @@ export const MUNICIPALITIES: Municipality[] = [
 export const STREETS = data.streets;
 
 /** Creditos das fontes de dados, exibidos no app. */
-export const DATA_SOURCES = data.sources;
-
 export function getMunicipality(id: string): Municipality | undefined {
   return MUNICIPALITIES.find((m) => m.id === id);
 }

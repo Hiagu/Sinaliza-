@@ -65,6 +65,9 @@ function seedReports(): Report[] {
         photoFarUrl: null,
         photoNearUrl: null,
         resolvedPhotoUrl: null,
+        photoStatus: null,
+        photoRefusalReason: null,
+        photoReports: 0,
         createdAt: created.toISOString(),
         updatedAt: last,
         resolvedAt: status === 'resolvido' ? last : null,
@@ -79,7 +82,7 @@ function seedReports(): Report[] {
   return out;
 }
 
-const SEED_VERSION = 'piripiri-5';
+const SEED_VERSION = 'piripiri-6';
 
 async function ensureSeeded() {
   if ((await idb.get<string | boolean>('meta', 'seeded')) === SEED_VERSION) return;
@@ -101,6 +104,17 @@ async function mutate(id: string, fn: (r: Report) => void) {
   r.updatedAt = nowIso();
   await idb.put('demo-reports', r);
 }
+
+/** Relatos de exemplo da demonstracao: quem instala pode apagar e trazer de volta. */
+export const demoExamples = {
+  /** Apaga so os exemplos; os relatos feitos no aparelho ficam. */
+  async clear(): Promise<void> {
+    for (const r of await all()) if (r.id.startsWith('demo-')) await idb.delete('demo-reports', r.id);
+  },
+  async restore(): Promise<void> {
+    for (const r of seedReports()) await idb.put('demo-reports', r);
+  },
+};
 
 function currentSession(): ManagerSession | null {
   const raw = sessionStorage.getItem(SESSION_KEY);
@@ -132,6 +146,9 @@ export const demoApi: Api = {
       photoFarUrl: d.photoFar ? await blobToDataUrl(d.photoFar) : null,
       photoNearUrl: d.photoNear ? await blobToDataUrl(d.photoNear) : null,
       resolvedPhotoUrl: null,
+      photoStatus: d.photoFar || d.photoNear ? 'pendente' : null,
+      photoRefusalReason: null,
+      photoReports: 0,
       createdAt: d.createdAt,
       updatedAt: nowIso(),
       resolvedAt: null,
@@ -155,6 +172,26 @@ export const demoApi: Api = {
       if (ok) r.validationsOk += 1;
       else r.validationsReopen += 1;
     }),
+  reportPhoto: (id) =>
+    mutate(id, (r) => {
+      r.photoReports += 1;
+    }),
+  async reviewPhoto(id, decision, reason) {
+    if (!currentSession()) throw new AppError('Apenas gestores autenticados podem analisar fotos');
+    await mutate(id, (r) => {
+      r.photoStatus = decision;
+      r.photoReports = 0;
+      r.photoRefusalReason = decision === 'recusada' ? (reason ?? null) : null;
+      // Recusada: a imagem e apagada de vez (LGPD)
+      if (decision === 'recusada') r.photoFarUrl = r.photoNearUrl = null;
+    });
+  },
+  async clearDescription(id) {
+    if (!currentSession()) throw new AppError('Apenas gestores autenticados podem apagar textos');
+    await mutate(id, (r) => {
+      r.description = '';
+    });
+  },
   async getManagerSession() {
     return currentSession();
   },
