@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Timeline } from '../../components/Timeline';
+import { BackButton } from '../../components/BackButton';
 import { Icon } from '../../components/Icon';
 import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
 import { Card } from '../../components/m3/Card';
@@ -75,14 +76,7 @@ export default function Tracking() {
     <div className="mx-auto min-h-dvh max-w-xl bg-surface">
       <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex h-16 items-center gap-1 px-1">
-          <Link
-            to="/"
-            className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant"
-            aria-label="Voltar ao início"
-            title="Voltar ao início"
-          >
-            <Icon name="arrow_back" />
-          </Link>
+          <BackButton />
           <div className="min-w-0">
             <h1 className="truncate type-title-large-emphasized">Acompanhar relato</h1>
             {protocol && <p className="font-mono type-body-large text-on-surface-variant">{protocol}</p>}

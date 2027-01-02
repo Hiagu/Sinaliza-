@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { BackButton } from '../../components/BackButton';
 import { Icon } from '../../components/Icon';
 import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
 import { Button } from '../../components/m3/Button';
@@ -63,9 +64,7 @@ export default function MyReports() {
       <TopAppBar
         title="Meus relatos"
         leading={
-          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao início" title="Voltar ao início">
-            <Icon name="arrow_back" />
-          </Link>
+          <BackButton />
         }
       />
       <main className="space-y-4 px-4 pt-2 pb-10">
