@@ -36,11 +36,12 @@ function ownNotices(reports: Report[]): Notice[] {
   return reports
     .filter((r) => own.has(r.protocol))
     .flatMap((r): Notice[] => {
+      const list: Notice[] = [];
       if (r.photoStatus === 'recusada')
-        return [{ key: `${r.protocol}:foto`, report: r, icon: 'warning', title: 'Sua foto foi recusada', text: r.photoRefusalReason ?? 'O relato continua valendo.' }];
+        list.push({ key: `${r.protocol}:foto`, report: r, icon: 'warning', title: 'Sua foto foi recusada', text: r.photoRefusalReason ?? 'O relato continua valendo.' });
       if (r.status === 'resolvido')
-        return [{ key: `${r.protocol}:resolvido`, report: r, icon: 'task_alt', title: 'Seu relato foi consertado', text: `${getCategory(r.category).label} · ${placeLabel(r)}` }];
-      return [];
+        list.push({ key: `${r.protocol}:resolvido`, report: r, icon: 'task_alt', title: 'Seu relato foi consertado', text: `${getCategory(r.category).label} · ${placeLabel(r)}` });
+      return list;
     });
 }
 
