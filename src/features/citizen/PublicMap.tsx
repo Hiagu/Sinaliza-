@@ -1,7 +1,8 @@
 import { MarkerClusterGroup } from 'leaflet.markercluster';
 import * as L from 'leaflet';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { BackButton } from '../../components/BackButton';
 import { Icon } from '../../components/Icon';
 import { CategoryBadge, StatusBadge } from '../../components/m3/Badges';
 import { BottomSheet } from '../../components/m3/BottomSheet';
@@ -126,9 +127,7 @@ export default function PublicMap() {
     <div className="flex h-dvh flex-col bg-surface [@media(max-height:600px)]:h-auto">
       <header className="z-[500] space-y-3 bg-surface px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3">
         <div className="flex h-14 items-center gap-3 max-[359px]:gap-1">
-          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao início" title="Voltar ao início">
-            <Icon name="arrow_back" />
-          </Link>
+          <BackButton />
           <h1 className="flex-1 type-title-large-emphasized text-on-surface">Mapa da cidade</h1>
         </div>
 

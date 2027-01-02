@@ -12,6 +12,7 @@ import { TopAppBar } from '../../components/m3/TopAppBar';
 import { api } from '../../lib/api';
 import { CATEGORIES, getCategory } from '../../lib/categories';
 import { useOnline } from '../../lib/hooks';
+import { useGoBack } from '../../lib/useGoBack';
 import { submitReport } from '../../lib/outbox';
 import { markOwnReport } from '../../lib/ownReports';
 import { generateProtocol } from '../../lib/protocol';
@@ -29,11 +30,17 @@ const TOTAL = 4;
 const TITLES = ['Qual é o problema?', 'Tire ou escolha fotos', 'Onde fica?', 'Quer contar mais?'];
 const MAX_DESCRIPTION = 500;
 
+interface Sent {
+  protocol: string;
+  queued: boolean;
+}
+
 /** Registro guiado: 1 passo por tela, barra de progresso e acoes na zona do polegar (RF01). */
 export default function ReportWizard() {
   const navigate = useNavigate();
   const online = useOnline();
   const routerLocation = useLocation();
+  const goBack = useGoBack();
   // O passo fica no historico do navegador: o voltar do celular volta um passo, sem perder o que foi preenchido
   const step: number = (routerLocation.state as { step?: number } | null)?.step ?? 1;
   const goTo = (n: number) => navigate('/reportar', { state: { step: n } });
@@ -48,7 +55,8 @@ export default function ReportWizard() {
   const [checking, setChecking] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ protocol: string; queued: boolean } | null>(null);
+  // O resultado fica no historico: quem abre o relato e volta, ve o protocolo de novo
+  const [result, setResult] = useState<Sent | null>(() => (routerLocation.state as { result?: Sent } | null)?.result ?? null);
   const [confirmLeave, setConfirmLeave] = useState(false);
 
   // Prevencao de erro (Nielsen #5): avisa antes de perder um relato em andamento
@@ -62,8 +70,8 @@ export default function ReportWizard() {
 
   // Recarregou a pagina num passo adiantado: os dados se perderam, entao recomeca do passo 1
   useEffect(() => {
-    if (step > 1 && !category) navigate('/reportar', { replace: true, state: null });
-  }, [step, category, navigate]);
+    if (step > 1 && !category && !result) navigate('/reportar', { replace: true, state: null });
+  }, [step, category, result, navigate]);
 
   // Depois de enviado, voltar nao reabre o formulario: leva ao mapa
   const resultStep = useRef(step);
@@ -89,7 +97,7 @@ export default function ReportWizard() {
     if (duplicates.length) setDuplicates([]);
     else if (step === 1) {
       if (photoFar || photoNear || location || description.trim()) setConfirmLeave(true);
-      else navigate('/');
+      else goBack();
     }
     else navigate(-1);
   }
@@ -136,7 +144,9 @@ export default function ReportWizard() {
       });
       markOwnReport(protocol);
       resultStep.current = step;
-      setResult({ protocol, queued: res.status === 'queued' });
+      const sent = { protocol, queued: res.status === 'queued' };
+      setResult(sent);
+      navigate('/reportar', { replace: true, state: { step, result: sent } });
     } catch (e) {
       setError(friendlyError(e, 'Não foi possível enviar. Tente de novo.'));
     } finally {
@@ -153,7 +163,7 @@ export default function ReportWizard() {
         <TopAppBar
           title={duplicates.length ? 'Já relataram aqui perto' : TITLES[step - 1]}
           titleRef={titleRef}
-          leading={<IconButton icon="arrow_back" label={step === 1 && !duplicates.length ? 'Voltar ao início' : 'Voltar'} onClick={back} />}
+          leading={<IconButton icon="arrow_back" label="Voltar" onClick={back} />}
         >
           <div className="space-y-2 px-4 pb-3">
             <p className="type-body-large text-on-surface-variant">
@@ -291,7 +301,7 @@ export default function ReportWizard() {
             <Button variant="text" onClick={() => setConfirmLeave(false)}>
               Continuar
             </Button>
-            <Button variant="text" onClick={() => navigate('/')}>
+            <Button variant="text" onClick={goBack}>
               Apagar
             </Button>
           </>

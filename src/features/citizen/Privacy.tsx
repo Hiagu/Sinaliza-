@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { BackButton } from '../../components/BackButton';
 import { Icon } from '../../components/Icon';
 import { Card } from '../../components/m3/Card';
 import type { IconName } from '../../lib/icons';
@@ -55,9 +55,7 @@ export default function Privacy() {
     <div className="mx-auto min-h-dvh max-w-xl bg-surface">
       <header className="sticky top-0 z-10 bg-surface pt-[env(safe-area-inset-top)]">
         <div className="flex h-16 items-center gap-1 px-1">
-          <Link to="/" className="state-layer grid size-12 place-items-center rounded-full text-on-surface-variant" aria-label="Voltar ao início" title="Voltar ao início">
-            <Icon name="arrow_back" />
-          </Link>
+          <BackButton />
           <h1 className="type-title-large-emphasized">Privacidade</h1>
         </div>
       </header>
